@@ -53,6 +53,16 @@ export const PLAN_DEFAULTS: Record<
     primaryColor: "#881337",
     accentColor: "#0d9488",
   },
+  DOCTOR_PORTFOLIO: {
+    label: "Doctor Portfolio Website",
+    template: "doctor-portfolio",
+    oneTimeSetup: "₹6,000 – ₹10,000",
+    firstYearServerDomain: "₹1,500 (Subdomain + Server)",
+    renewalAmount: "₹3,500 / yr",
+    seoMaintenanceAnnual: "+₹1,000 / yr",
+    primaryColor: "#0369a1",
+    accentColor: "#0f766e",
+  },
 };
 
 export const THEME_PRESETS: {

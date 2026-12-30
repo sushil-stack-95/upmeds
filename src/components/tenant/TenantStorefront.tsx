@@ -18,6 +18,7 @@ import {
 import type { PublicTenantStore } from "@/types/tenant";
 import { resolveGalleryImage } from "@/config/themes";
 import { TenantContactBox } from "@/components/tenant/TenantContactBox";
+import { TenantDoctorPortfolioView } from "@/components/tenant/TenantDoctorPortfolioView";
 import { TenantShell } from "@/components/tenant/TenantShell";
 import { TenantShopView } from "@/components/tenant/TenantShopView";
 import { TenantStockView } from "@/components/tenant/TenantStockView";
@@ -32,8 +33,19 @@ export function TenantStorefront({
   const { primaryColor, accentColor, template, tagline } = store.theme;
   const isHospital =
     template === "hospital-care" || store.billing.planType === "HOSPITAL_PHARMACY";
+  const isDoctorPortfolio =
+    (template === "doctor-portfolio" || store.billing.planType === "DOCTOR_PORTFOLIO") &&
+    Boolean(store.doctorPortfolio?.enabled);
   const isClassic = template === "retail-classic";
   const hostLabel = store.customDomain || `${store.subdomain}.upmeds.in`;
+
+  if (isDoctorPortfolio) {
+    return (
+      <TenantShell store={store} basePath={basePath} activePage="home">
+        <TenantDoctorPortfolioView store={store} basePath={basePath} />
+      </TenantShell>
+    );
+  }
 
   const linkTo = (sub: string) => (basePath ? `${basePath}/${sub}` : `/${sub}`);
 
@@ -270,6 +282,16 @@ export function TenantStorefront({
                 <span>View All Doctors ({store.doctors.length})</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
+              {store.doctorPortfolio?.enabled && (
+                <Link
+                  href={linkTo("portfolio")}
+                  style={{ color: primaryColor }}
+                  className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline"
+                >
+                  <span>Full Doctor Portfolio</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {previewDoctors.map((doc) => (

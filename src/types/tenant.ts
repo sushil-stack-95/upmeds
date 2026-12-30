@@ -2,13 +2,15 @@ export type ThemeTemplate =
   | "retail-classic"
   | "retail-modern"
   | "wholesale-b2b"
-  | "hospital-care";
+  | "hospital-care"
+  | "doctor-portfolio";
 
 export type PlanType =
   | "SMALL_RETAIL"
   | "STANDARD_RETAIL"
   | "WHOLESALE_AGENCY"
-  | "HOSPITAL_PHARMACY";
+  | "HOSPITAL_PHARMACY"
+  | "DOCTOR_PORTFOLIO";
 
 export interface StoreTheme {
   template: ThemeTemplate;
@@ -85,6 +87,63 @@ export interface DoctorRecord {
 export type PublicDoctorRecord = Omit<
   DoctorRecord,
   "homeAddress" | "contactNumber" | "emergencyContact"
+>;
+
+export interface PortfolioCredentialItem {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  description?: string;
+  fileUrl?: string;
+}
+
+export interface DoctorPracticeLocation {
+  id: string;
+  placeType: "HOSPITAL" | "CLINIC";
+  name: string;
+  departmentOrRole: string;
+  address: string;
+  city: string;
+  opdTiming: string;
+  clinicContactNumber: string;
+  consultationFee: string;
+  googleMapUrl?: string;
+}
+
+export interface DoctorGalleryPhoto {
+  id: string;
+  title: string;
+  caption: string;
+  imageUrl: string;
+  uploadedAt: string;
+}
+
+export interface DoctorPortfolio {
+  enabled: boolean;
+  fullName: string;
+  designation: string;
+  specialty: string;
+  registrationNo: string;
+  experienceYears: string;
+  photoUrl: string;
+  bio: string;
+  languages: string;
+  specializations: string[];
+  // Private personal contact details (Admin / Owner ONLY — stripped from public routes)
+  personalEmail: string;
+  personalPhone: string;
+  permanentAddress: string;
+  degrees: PortfolioCredentialItem[];
+  certifications: PortfolioCredentialItem[];
+  awards: PortfolioCredentialItem[];
+  practiceLocations: DoctorPracticeLocation[];
+  galleryPhotos: DoctorGalleryPhoto[]; // Strict max 10 photos
+}
+
+export type PublicDoctorPortfolio = Omit<
+  DoctorPortfolio,
+  "personalEmail" | "personalPhone" | "permanentAddress"
 >;
 
 export interface MedicineBrand {
@@ -254,6 +313,7 @@ export interface TenantStore {
   billing: StoreBilling;
   referral?: StoreReferral;
   ecommerce?: StoreEcommerce;
+  doctorPortfolio?: DoctorPortfolio;
   brands: MedicineBrand[];
   newArrivals: NewBrandArrival[];
   doctors: DoctorRecord[];
@@ -263,7 +323,8 @@ export interface TenantStore {
 }
 
 export interface PublicTenantStore
-  extends Omit<TenantStore, "doctors" | "inquiries" | "ecommerce"> {
+  extends Omit<TenantStore, "doctors" | "inquiries" | "ecommerce" | "doctorPortfolio"> {
   doctors: PublicDoctorRecord[];
   ecommerce?: PublicStoreEcommerce;
+  doctorPortfolio?: PublicDoctorPortfolio;
 }

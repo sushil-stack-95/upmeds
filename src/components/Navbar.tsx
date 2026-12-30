@@ -18,6 +18,7 @@ export function Navbar() {
     { href: "/#demo", label: t.navDemo },
     { href: "/pricing", label: t.navPricing },
     { href: "/hospital-pharmacy-website", label: lang === "hi" ? "अस्पताल" : "Hospital" },
+    { href: "/doctor-portfolio", label: lang === "hi" ? "डॉक्टर पोर्टफोलियो" : "Doctor Portfolio" },
     { href: "/register", label: lang === "hi" ? "रजिस्टर करें" : "Register" },
     { href: "/login", label: lang === "hi" ? "लॉगिन" : "Login" },
     { href: "/#faq", label: t.navFaq },

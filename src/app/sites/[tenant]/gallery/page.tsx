@@ -40,6 +40,19 @@ export default async function TenantGalleryPage({
   const { primaryColor, template } = publicStore.theme;
   const isHospital =
     template === "hospital-care" || publicStore.billing.planType === "HOSPITAL_PHARMACY";
+  const isDoctorPortfolio =
+    (template === "doctor-portfolio" || publicStore.billing.planType === "DOCTOR_PORTFOLIO") &&
+    Boolean(publicStore.doctorPortfolio?.enabled);
+
+  const cards =
+    isDoctorPortfolio && (publicStore.doctorPortfolio?.galleryPhotos?.length || 0) > 0
+      ? publicStore.doctorPortfolio!.galleryPhotos.map((p) => ({
+          id: p.id,
+          title: p.title,
+          caption: p.caption,
+          imageUrl: p.imageUrl,
+        }))
+      : publicStore.gallery;
 
   return (
     <TenantShell store={publicStore} basePath={basePath} activePage="gallery">
@@ -58,7 +71,7 @@ export default async function TenantGalleryPage({
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {publicStore.gallery.map((g, idx) => (
+          {cards.map((g, idx) => (
             <div
               key={g.id}
               className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col"

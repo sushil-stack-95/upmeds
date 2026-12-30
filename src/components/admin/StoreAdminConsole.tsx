@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Download,
   FileSpreadsheet,
+  GraduationCap,
   Inbox,
   IndianRupee,
   Lock,
@@ -22,9 +23,18 @@ import {
 import type { EcommerceOrder, PaymentRecord, TenantStore, ThemeTemplate } from "@/types/tenant";
 import type { UserRole } from "@/lib/rbacAuth";
 import { GALLERY_PRESET_IMAGES, resolveGalleryImage, THEME_PRESETS } from "@/config/themes";
+import { StoreDoctorPortfolioTab } from "@/components/admin/StoreDoctorPortfolioTab";
 import { StoreEcommerceAdminTab } from "@/components/admin/StoreEcommerceAdminTab";
 
-type AdminTab = "theme" | "brands" | "arrivals" | "doctors" | "shop" | "inquiries" | "payments";
+type AdminTab =
+  | "theme"
+  | "brands"
+  | "arrivals"
+  | "doctors"
+  | "portfolio"
+  | "shop"
+  | "inquiries"
+  | "payments";
 
 export function StoreAdminConsole({
   initialStore,
@@ -44,7 +54,9 @@ export function StoreAdminConsole({
   const router = useRouter();
   const [store, setStore] = useState<TenantStore>(initialStore);
   const [orders, setOrders] = useState<EcommerceOrder[]>(initialOrders);
-  const [tab, setTab] = useState<AdminTab>("theme");
+  const [tab, setTab] = useState<AdminTab>(
+    initialStore.billing.planType === "DOCTOR_PORTFOLIO" ? "portfolio" : "theme"
+  );
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -380,6 +392,11 @@ export function StoreAdminConsole({
             { id: "arrivals" as const, label: `New Arrivals SEO (${store.newArrivals.length})`, icon: Sparkles },
             { id: "doctors" as const, label: `Hospital Doctors (${store.doctors.length})`, icon: Stethoscope },
             {
+              id: "portfolio" as const,
+              label: store.doctorPortfolio?.enabled ? "Doctor Portfolio (Live)" : "Doctor Portfolio",
+              icon: GraduationCap,
+            },
+            {
               id: "shop" as const,
               label: store.billing?.ecommerceEnabled
                 ? `Online Shop (${store.ecommerce?.products?.length || 0})`
@@ -430,6 +447,7 @@ export function StoreAdminConsole({
                   <option value="retail-modern">Retail Modern</option>
                   <option value="wholesale-b2b">Wholesale B2B</option>
                   <option value="hospital-care">Hospital Care</option>
+                  <option value="doctor-portfolio">Doctor Portfolio</option>
                 </select>
               </div>
 
@@ -1042,6 +1060,17 @@ export function StoreAdminConsole({
               </div>
             )}
           </div>
+        )}
+
+        {/* TAB 4A: DOCTOR PORTFOLIO BUILDER */}
+        {tab === "portfolio" && (
+          <StoreDoctorPortfolioTab
+            store={store}
+            setStore={setStore}
+            basePath={basePath}
+            flash={flash}
+            setError={setError}
+          />
         )}
 
         {/* TAB 4B: OPTIONAL E-COMMERCE & ONLINE ORDERS */}

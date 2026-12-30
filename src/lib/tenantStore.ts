@@ -1,7 +1,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
+  DoctorPortfolio,
   PlanType,
+  PublicDoctorPortfolio,
   PublicTenantStore,
   TenantStore,
   ThemeTemplate,
@@ -599,6 +601,207 @@ const SEED_STORES: TenantStore[] = [
     createdAt: "2026-12-12T10:00:00.000Z",
     updatedAt: "2026-12-29T10:00:00.000Z",
   },
+  {
+    id: "store_drarvind",
+    subdomain: "drarvind",
+    storeName: "Dr. Arvind Mishra — Consultant Physician & Diabetologist",
+    city: "Varanasi",
+    drugLicenseNo: "UPMC-44219 (NMC Registered Practitioner)",
+    licenseHolderName: "Dr. Arvind Mishra",
+    contactEmail: "clinic@drarvindmishra.example.com",
+    contactPhone: "+91 542 236 7788",
+    whatsappNumber: "919918077001",
+    owner: {
+      name: "Dr. Arvind Mishra",
+      designation: "MBBS, MD (General Medicine)",
+      photoLabel: "Doctor Profile",
+    },
+    pharmacist: {
+      name: "Dr. Arvind Mishra",
+      regNo: "UPMC-44219",
+      qualification: "MD (Medicine) • Fellowship Diabetology",
+    },
+    location: {
+      address: "Mishra Polyclinic, Ravindrapuri Extension, Varanasi, UP 221005",
+      googleMapUrl: "https://maps.google.com/?q=Ravindrapuri+Varanasi+Uttar+Pradesh",
+    },
+    gallery: [
+      {
+        id: "dg1",
+        title: "OPD Consultation Chamber",
+        caption: "Morning OPD & Diabetes Clinic",
+        imageUrl: "/gallery/hospital-pharmacy.jpg",
+      },
+      {
+        id: "dg2",
+        title: "Diagnostics & Pharmacy Support Desk",
+        caption: "ECG & Point-of-Care Screening",
+        imageUrl: "/gallery/pharmacy-counter.jpg",
+      },
+    ],
+    latestStock: {
+      fileName: "drarvind-profile-2026.json",
+      updatedAt: "2026-12-30",
+      totalItems: 0,
+    },
+    theme: {
+      template: "doctor-portfolio",
+      primaryColor: "#0369a1",
+      accentColor: "#0f766e",
+      surfaceMode: "clinical",
+      tagline:
+        "MBBS, MD (Medicine) • 14+ Years Clinical Experience in Diabetes, Cardiac & Critical Care",
+    },
+    billing: {
+      planType: "DOCTOR_PORTFOLIO",
+      oneTimeSetup: "₹6,000 – ₹10,000",
+      firstYearServerDomain: "₹1,500 (Subdomain + Server)",
+      renewalAmount: "₹3,500 / yr",
+      seoMaintenanceAnnual: "+₹1,000 / yr",
+      seoEnabled: true,
+      ecommerceEnabled: false,
+      status: "ACTIVE",
+      expiresAt: "2027-12-30",
+    },
+    doctorPortfolio: {
+      enabled: true,
+      fullName: "Dr. Arvind Mishra",
+      designation: "Senior Consultant Physician & Diabetologist",
+      specialty: "Internal Medicine, Diabetes & Hypertension Care",
+      registrationNo: "UPMC-44219",
+      experienceYears: "14+ Years Experience",
+      photoUrl: "/gallery/hospital-pharmacy.jpg",
+      bio: "Experienced Internal Medicine & Metabolic Specialist serving patients across Varanasi and Purvanchal. Special focus on evidence-based Type 2 Diabetes reversal/management, Resistant Hypertension, Thyroid disorders, and preventive cardiac screening.",
+      languages: "English, Hindi, Bhojpuri",
+      specializations: [
+        "Type 1 & Type 2 Diabetes Care",
+        "Hypertension & Cardiac Risk",
+        "Thyroid & Metabolic Disorders",
+        "Fever, Infections & Critical Care",
+        "Geriatric Preventive Health",
+      ],
+      personalEmail: "PRIVATE: arvind.personal@example.com",
+      personalPhone: "PRIVATE: +91 99180 11111",
+      permanentAddress: "PRIVATE: B-42 Ravindrapuri Colony, Lane 3, Varanasi, UP 221005",
+      degrees: [
+        {
+          id: "deg1",
+          title: "MBBS",
+          issuer: "King George's Medical University (KGMU), Lucknow",
+          year: "2010",
+          description: "Honours in General Medicine & Pharmacology",
+          fileUrl: "",
+        },
+        {
+          id: "deg2",
+          title: "MD (General Medicine)",
+          issuer: "Institute of Medical Sciences (IMS-BHU), Varanasi",
+          year: "2014",
+          description: "Postgraduate Thesis on Glycemic Variability & Vascular Risk",
+          fileUrl: "",
+        },
+        {
+          id: "deg3",
+          title: "Post-Doctoral Fellowship in Diabetology",
+          issuer: "Christian Medical College (CMC) / Distance Fellowship",
+          year: "2016",
+          description: "Specialized training in Insulin Pump & Diabetic Foot Care",
+          fileUrl: "",
+        },
+      ],
+      certifications: [
+        {
+          id: "cert1",
+          title: "ACLS & BLS Provider Certification",
+          issuer: "American Heart Association (AHA)",
+          year: "2024",
+          description: "Advanced Cardiac Life Support",
+          fileUrl: "",
+        },
+        {
+          id: "cert2",
+          title: "Certificate Course in Evidence-Based Management of Thyroid",
+          issuer: "RSSDI / Endocrine Society of India",
+          year: "2022",
+          description: "Clinical endocrinology update",
+          fileUrl: "",
+        },
+      ],
+      awards: [
+        {
+          id: "awd1",
+          title: "UP Chikitsa Ratna Samman",
+          issuer: "Purvanchal Physicians Association, Varanasi",
+          year: "2023",
+          description: "Recognized for community diabetes awareness camps",
+          fileUrl: "",
+        },
+        {
+          id: "awd2",
+          title: "Best Clinical Case Presentation",
+          issuer: "APICON State Chapter",
+          year: "2021",
+          description: "First prize for ICU sepsis stewardship study",
+          fileUrl: "",
+        },
+      ],
+      practiceLocations: [
+        {
+          id: "loc1",
+          placeType: "HOSPITAL",
+          name: "Jeevan Dhara Multi-Specialty Hospital",
+          departmentOrRole: "Senior Consultant — Department of Internal Medicine",
+          address: "BHU Lanka Road, Near Trauma Centre Gate",
+          city: "Varanasi, UP",
+          opdTiming: "Mon–Sat • 10:00 AM – 2:00 PM",
+          clinicContactNumber: "+91 542 236 7788",
+          consultationFee: "₹500",
+          googleMapUrl: "https://maps.google.com/?q=Lanka+BHU+Varanasi",
+        },
+        {
+          id: "loc2",
+          placeType: "CLINIC",
+          name: "Mishra Polyclinic & Diabetes Care Centre",
+          departmentOrRole: "Chief Physician (Evening OPD)",
+          address: "Shop 12, Ground Floor, Ravindrapuri Extension",
+          city: "Varanasi, UP",
+          opdTiming: "Mon–Sat • 5:30 PM – 8:30 PM (Sunday Closed)",
+          clinicContactNumber: "+91 99180 77001",
+          consultationFee: "₹400",
+          googleMapUrl: "https://maps.google.com/?q=Ravindrapuri+Varanasi",
+        },
+      ],
+      galleryPhotos: [
+        {
+          id: "dgal1",
+          title: "Consultation Chamber — Jeevan Dhara Hospital",
+          caption: "Morning OPD consultation desk",
+          imageUrl: "/gallery/hospital-pharmacy.jpg",
+          uploadedAt: "2026-12-29",
+        },
+        {
+          id: "dgal2",
+          title: "Diagnostics & Patient Counseling Area",
+          caption: "HbA1c & blood pressure screening point",
+          imageUrl: "/gallery/pharmacy-counter.jpg",
+          uploadedAt: "2026-12-29",
+        },
+        {
+          id: "dgal3",
+          title: "Clinical Pharmacy Support Wing",
+          caption: "Cold-chain insulin & emergency supplies",
+          imageUrl: "/gallery/cold-chain-fridge.jpg",
+          uploadedAt: "2026-12-29",
+        },
+      ],
+    },
+    brands: [],
+    newArrivals: [],
+    doctors: [],
+    inquiries: [],
+    createdAt: "2026-12-15T10:00:00.000Z",
+    updatedAt: "2026-12-30T10:00:00.000Z",
+  },
 ];
 
 const DATA_FILE = path.join(process.cwd(), "data", "tenants.json");
@@ -685,6 +888,27 @@ export const DEFAULT_ECOMMERCE_CONFIG = {
   orderInstructions: "",
 };
 
+export const DEFAULT_DOCTOR_PORTFOLIO: DoctorPortfolio = {
+  enabled: false,
+  fullName: "",
+  designation: "Consultant Physician",
+  specialty: "General Medicine",
+  registrationNo: "",
+  experienceYears: "",
+  photoUrl: "",
+  bio: "",
+  languages: "English, Hindi",
+  specializations: [],
+  personalEmail: "",
+  personalPhone: "",
+  permanentAddress: "",
+  degrees: [],
+  certifications: [],
+  awards: [],
+  practiceLocations: [],
+  galleryPhotos: [],
+};
+
 export function sanitizeStoreForAdmin(store: TenantStore): TenantStore {
   const { adminPasswordHash: _hash, ...rest } = store;
   void _hash;
@@ -702,11 +926,30 @@ export function sanitizeStoreForAdmin(store: TenantStore): TenantStore {
       products: Array.isArray(rest.ecommerce?.products) ? rest.ecommerce.products : [],
       orders: Array.isArray(rest.ecommerce?.orders) ? rest.ecommerce.orders : [],
     },
+    doctorPortfolio: {
+      ...DEFAULT_DOCTOR_PORTFOLIO,
+      ...(rest.doctorPortfolio || {}),
+      specializations: Array.isArray(rest.doctorPortfolio?.specializations)
+        ? rest.doctorPortfolio.specializations
+        : [],
+      degrees: Array.isArray(rest.doctorPortfolio?.degrees) ? rest.doctorPortfolio.degrees : [],
+      certifications: Array.isArray(rest.doctorPortfolio?.certifications)
+        ? rest.doctorPortfolio.certifications
+        : [],
+      awards: Array.isArray(rest.doctorPortfolio?.awards) ? rest.doctorPortfolio.awards : [],
+      practiceLocations: Array.isArray(rest.doctorPortfolio?.practiceLocations)
+        ? rest.doctorPortfolio.practiceLocations
+        : [],
+      galleryPhotos: Array.isArray(rest.doctorPortfolio?.galleryPhotos)
+        ? rest.doctorPortfolio.galleryPhotos
+        : [],
+    },
   };
 }
 
 /**
- * Strips private Doctor fields (homeAddress, contactNumber, emergencyContact),
+ * Strips private Doctor fields (homeAddress, contactNumber, emergencyContact,
+ * doctorPortfolio personalEmail/personalPhone/permanentAddress),
  * private inquiries, customer orders, and admin credentials before returning store data to public routes.
  */
 export function toPublicTenantStore(store: TenantStore): PublicTenantStore {
@@ -716,12 +959,40 @@ export function toPublicTenantStore(store: TenantStore): PublicTenantStore {
     adminPasswordHash: _hash,
     adminEmail: _adminEmail,
     ecommerce,
+    doctorPortfolio,
     ...rest
   } = store;
   void _inquiries;
   void _hash;
   void _adminEmail;
   const ecommerceEnabled = Boolean(store.billing?.ecommerceEnabled);
+
+  let publicPortfolio: PublicDoctorPortfolio | undefined;
+  if (doctorPortfolio?.enabled) {
+    const {
+      personalEmail: _pe,
+      personalPhone: _pp,
+      permanentAddress: _pa,
+      ...pubFields
+    } = doctorPortfolio;
+    void _pe;
+    void _pp;
+    void _pa;
+    publicPortfolio = {
+      ...pubFields,
+      specializations: Array.isArray(pubFields.specializations) ? pubFields.specializations : [],
+      degrees: Array.isArray(pubFields.degrees) ? pubFields.degrees : [],
+      certifications: Array.isArray(pubFields.certifications) ? pubFields.certifications : [],
+      awards: Array.isArray(pubFields.awards) ? pubFields.awards : [],
+      practiceLocations: Array.isArray(pubFields.practiceLocations)
+        ? pubFields.practiceLocations
+        : [],
+      galleryPhotos: Array.isArray(pubFields.galleryPhotos)
+        ? pubFields.galleryPhotos.slice(0, 10)
+        : [],
+    };
+  }
+
   return {
     ...rest,
     billing: {
@@ -737,6 +1008,7 @@ export function toPublicTenantStore(store: TenantStore): PublicTenantStore {
           products: Array.isArray(ecommerce?.products) ? ecommerce.products : [],
         }
       : undefined,
+    doctorPortfolio: publicPortfolio,
     doctors: doctors
       .filter((d) => d.isActive)
       .map(({ homeAddress: _h, contactNumber: _c, emergencyContact: _e, ...pub }) => {
@@ -883,6 +1155,35 @@ export async function createTenantStore(input: {
       paymentConfig: { ...DEFAULT_ECOMMERCE_CONFIG },
       products: [],
       orders: [],
+    },
+    doctorPortfolio: {
+      ...DEFAULT_DOCTOR_PORTFOLIO,
+      enabled:
+        input.planType === "DOCTOR_PORTFOLIO" || input.template === "doctor-portfolio",
+      fullName: input.ownerName.trim() || input.storeName.trim(),
+      registrationNo: input.pharmacistRegNo.trim() || input.drugLicenseNo.trim(),
+      personalEmail: input.contactEmail.trim(),
+      personalPhone: input.contactPhone.trim(),
+      permanentAddress: input.address.trim(),
+      practiceLocations:
+        input.planType === "DOCTOR_PORTFOLIO" || input.template === "doctor-portfolio"
+          ? [
+              {
+                id: `loc_${Date.now()}`,
+                placeType: "CLINIC",
+                name: input.storeName.trim(),
+                departmentOrRole: "Consultant OPD",
+                address: input.address.trim() || input.city.trim(),
+                city: input.city.trim(),
+                opdTiming: "Mon–Sat • 10:00 AM – 2:00 PM & 5:00 PM – 8:00 PM",
+                clinicContactNumber: input.contactPhone.trim(),
+                consultationFee: "₹500",
+                googleMapUrl: `https://maps.google.com/?q=${encodeURIComponent(
+                  `${input.storeName} ${input.city}`
+                )}`,
+              },
+            ]
+          : [],
     },
     referral,
     brands: [],

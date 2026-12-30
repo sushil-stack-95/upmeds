@@ -181,6 +181,7 @@ export function RegisterSubdomainForm() {
             <option value="STANDARD_RETAIL">Standard Retail (₹10,000 Setup + ₹1,500 Server)</option>
             <option value="WHOLESALE_AGENCY">Wholesale Agency (₹15,000 Setup + ₹3,000 – ₹4,000 Server)</option>
             <option value="HOSPITAL_PHARMACY">Hospital Pharmacy (₹20,000 + ₹7,000 Setup)</option>
+            <option value="DOCTOR_PORTFOLIO">Doctor Portfolio Website (₹6,000 – ₹10,000 Setup + ₹1,500 Server)</option>
           </select>
         </div>
 
@@ -201,7 +202,7 @@ export function RegisterSubdomainForm() {
 
         <div>
           <label htmlFor="r-dl" className="block text-xs font-bold text-slate-700 mb-1">
-            Drug License No. *
+            {planType === "DOCTOR_PORTFOLIO" ? "NMC / State Medical Reg No. *" : "Drug License No. *"}
           </label>
           <input
             id="r-dl"
@@ -209,14 +210,14 @@ export function RegisterSubdomainForm() {
             required
             value={drugLicenseNo}
             onChange={(e) => setDrugLicenseNo(e.target.value)}
-            placeholder="UP-LKO-20B-123456"
+            placeholder={planType === "DOCTOR_PORTFOLIO" ? "UPMC-44219" : "UP-LKO-20B-123456"}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
           />
         </div>
 
         <div>
           <label htmlFor="r-phone" className="block text-xs font-bold text-slate-700 mb-1">
-            Mobile / WhatsApp *
+            {planType === "DOCTOR_PORTFOLIO" ? "Clinic / Appointment Phone *" : "Mobile / WhatsApp *"}
           </label>
           <input
             id="r-phone"
@@ -231,7 +232,7 @@ export function RegisterSubdomainForm() {
 
         <div>
           <label htmlFor="r-owner" className="block text-xs font-bold text-slate-700 mb-1">
-            Owner / Proprietor Name *
+            {planType === "DOCTOR_PORTFOLIO" ? "Doctor Full Name *" : "Owner / Proprietor Name *"}
           </label>
           <input
             id="r-owner"
@@ -239,14 +240,14 @@ export function RegisterSubdomainForm() {
             required
             value={ownerName}
             onChange={(e) => setOwnerName(e.target.value)}
-            placeholder="Ramesh Sharma"
+            placeholder={planType === "DOCTOR_PORTFOLIO" ? "Dr. Arvind Mishra" : "Ramesh Sharma"}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
           />
         </div>
 
         <div>
           <label htmlFor="r-pharm" className="block text-xs font-bold text-slate-700 mb-1">
-            Registered Pharmacist Name *
+            {planType === "DOCTOR_PORTFOLIO" ? "Primary Specialty *" : "Registered Pharmacist Name *"}
           </label>
           <input
             id="r-pharm"
@@ -254,14 +255,14 @@ export function RegisterSubdomainForm() {
             required
             value={pharmacistName}
             onChange={(e) => setPharmacistName(e.target.value)}
-            placeholder="Ankit Verma"
+            placeholder={planType === "DOCTOR_PORTFOLIO" ? "MD Internal Medicine" : "Ankit Verma"}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
           />
         </div>
 
         <div>
           <label htmlFor="r-reg" className="block text-xs font-bold text-slate-700 mb-1">
-            Pharmacist Reg No. *
+            {planType === "DOCTOR_PORTFOLIO" ? "Council Registration *" : "Pharmacist Reg No. *"}
           </label>
           <input
             id="r-reg"
@@ -269,7 +270,7 @@ export function RegisterSubdomainForm() {
             required
             value={pharmacistRegNo}
             onChange={(e) => setPharmacistRegNo(e.target.value)}
-            placeholder="UPPC-784512"
+            placeholder={planType === "DOCTOR_PORTFOLIO" ? "UPMC-44219" : "UPPC-784512"}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
           />
         </div>

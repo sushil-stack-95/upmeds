@@ -31,6 +31,7 @@ const TEMPLATES: { id: ThemeTemplate; label: string }[] = [
   { id: "retail-modern", label: "Retail Modern (Gallery + Auto-SEO)" },
   { id: "wholesale-b2b", label: "Wholesale B2B (Stockist Catalog)" },
   { id: "hospital-care", label: "Hospital Care (OPD Doctors + PTR/PTC)" },
+  { id: "doctor-portfolio", label: "Doctor Portfolio (Degrees, Clinics & Gallery)" },
 ];
 
 export function SuperAdminConsole({
@@ -450,6 +451,7 @@ export function SuperAdminConsole({
                   <option value="STANDARD_RETAIL">Standard Retail (₹10,000 Setup + ₹1,500 Server)</option>
                   <option value="WHOLESALE_AGENCY">Wholesale Agency (₹15,000 Setup + ₹3,000 – ₹4,000 Server)</option>
                   <option value="HOSPITAL_PHARMACY">Hospital Pharmacy (₹20,000 + ₹7,000 + Backend Server)</option>
+                  <option value="DOCTOR_PORTFOLIO">Doctor Portfolio Website (₹6,000 – ₹10,000 + ₹1,500 Server)</option>
                 </select>
               </div>
 

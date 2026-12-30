@@ -2,7 +2,8 @@ export type BusinessTypeOption =
   | "Small Retail Store"
   | "Standard Retail Pharmacy"
   | "Wholesale Agency / Distributor"
-  | "Hospital Pharmacy";
+  | "Hospital Pharmacy"
+  | "Doctor Portfolio Website";
 
 export type PricingRegion = "standard" | "metro";
 
@@ -416,5 +417,13 @@ export const optionalAddOns = [
     priceHi: "₹4,000 – ₹6,000 (स्टैंडर्ड) • ₹7,000 – ₹10,000 (मेट्रो) + ₹1,500/वर्ष मेंटेनेंस",
     descEn: "Super-Admin activated online shop per store: product listing, cart, WhatsApp Order & Pharmacy Custom Payment Gateway / UPI integration.",
     descHi: "सुपर एडमिन द्वारा अनुमोदित ऑनलाइन शॉप मॉड्यूल: प्रोडक्ट लिस्टिंग, कार्ट, WhatsApp ऑर्डर व फार्मेसी कस्टम पेमेंट गेटवे / UPI इंटीग्रेशन।",
+  },
+  {
+    titleEn: "Doctor Portfolio Website (drname.upmeds.in)",
+    titleHi: "डॉक्टर पोर्टफोलियो वेबसाइट (drname.upmeds.in)",
+    priceEn: "₹6,000 – ₹10,000 Setup + ₹1,500 1st Yr Server • ₹3,500/yr Renewal",
+    priceHi: "₹6,000 – ₹10,000 सेटअप + ₹1,500 पहला वर्ष सर्वर • ₹3,500/वर्ष रिन्यूअल",
+    descEn: "Doctor photo, multiple degrees & certificate uploads, awards, hospital/clinic OPD timings & clinic contact, private home/mobile protection, and max 10 gallery photos.",
+    descHi: "डॉक्टर फोटो, मल्टीपल डिग्री व सर्टिफिकेट अपलोड, अवार्ड्स, अस्पताल/क्लिनिक टाइमिंग व कॉन्टैक्ट, प्राइवेट नंबर सुरक्षा और अधिकतम 10 गैलरी फोटो।",
   },
 ];

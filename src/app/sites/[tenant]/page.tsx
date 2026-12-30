@@ -53,21 +53,45 @@ export default async function TenantHomePage({
     ? `https://${store.customDomain}`
     : `https://${store.subdomain}.upmeds.in`;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Pharmacy",
-    name: store.storeName,
-    url: hostUrl,
-    telephone: store.contactPhone,
-    email: store.contactEmail,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: store.location.address,
-      addressLocality: store.city,
-      addressRegion: "Uttar Pradesh",
-      addressCountry: "IN",
-    },
-  };
+  const isDoctorPortfolio =
+    (store.theme.template === "doctor-portfolio" ||
+      store.billing.planType === "DOCTOR_PORTFOLIO") &&
+    Boolean(store.doctorPortfolio?.enabled);
+
+  const jsonLd = isDoctorPortfolio
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Physician",
+        name: store.doctorPortfolio?.fullName || store.storeName,
+        medicalSpecialty: store.doctorPortfolio?.specialty || "General Medicine",
+        url: hostUrl,
+        telephone:
+          store.doctorPortfolio?.practiceLocations?.[0]?.clinicContactNumber ||
+          store.contactPhone,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress:
+            store.doctorPortfolio?.practiceLocations?.[0]?.address || store.location.address,
+          addressLocality: store.city,
+          addressRegion: "Uttar Pradesh",
+          addressCountry: "IN",
+        },
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": "Pharmacy",
+        name: store.storeName,
+        url: hostUrl,
+        telephone: store.contactPhone,
+        email: store.contactEmail,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: store.location.address,
+          addressLocality: store.city,
+          addressRegion: "Uttar Pradesh",
+          addressCountry: "IN",
+        },
+      };
 
   return (
     <>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Building2, Phone, QrCode, Settings } from "lucide-react";
+import { Building2, Phone, QrCode, Settings, Stethoscope } from "lucide-react";
 import type { PublicTenantStore } from "@/types/tenant";
 
 const SURFACE_BG: Record<PublicTenantStore["theme"]["surfaceMode"], string> = {
@@ -11,7 +11,14 @@ const SURFACE_BG: Record<PublicTenantStore["theme"]["surfaceMode"], string> = {
   clinical: "bg-sky-50/40",
 };
 
-export type TenantPageKey = "home" | "stock" | "brands" | "doctors" | "shop" | "gallery";
+export type TenantPageKey =
+  | "home"
+  | "stock"
+  | "brands"
+  | "doctors"
+  | "portfolio"
+  | "shop"
+  | "gallery";
 
 export function TenantShell({
   store,
@@ -27,10 +34,14 @@ export function TenantShell({
   const { primaryColor, accentColor, template, surfaceMode } = store.theme;
   const isHospital =
     template === "hospital-care" || store.billing.planType === "HOSPITAL_PHARMACY";
+  const isDoctorPortfolio =
+    template === "doctor-portfolio" || store.billing.planType === "DOCTOR_PORTFOLIO";
 
   const hostLabel = store.customDomain || `${store.subdomain}.upmeds.in`;
   const waHref = `https://wa.me/${store.whatsappNumber}?text=${encodeURIComponent(
-    `Hi ${store.storeName}, I saw your website (${hostLabel}) and want to check medicine availability.`
+    isDoctorPortfolio
+      ? `Hello ${store.doctorPortfolio?.fullName || store.storeName}, I saw your portfolio (${hostLabel}) and want to inquire about OPD timing.`
+      : `Hi ${store.storeName}, I saw your website (${hostLabel}) and want to check medicine availability.`
   )}`;
 
   const linkTo = (sub: string) => {
@@ -39,9 +50,20 @@ export function TenantShell({
   };
 
   const navItems: { key: TenantPageKey; label: string; sub: string; show: boolean }[] = [
-    { key: "home", label: "Home", sub: "", show: true },
-    { key: "stock", label: isHospital ? "PTR/PTC Stock" : "Medicine Stock", sub: "stock", show: true },
-    { key: "brands", label: "New Brands", sub: "brands", show: store.newArrivals.length > 0 },
+    { key: "home", label: isDoctorPortfolio ? "Doctor Portfolio" : "Home", sub: "", show: true },
+    {
+      key: "portfolio",
+      label: "Doctor Portfolio",
+      sub: "portfolio",
+      show: !isDoctorPortfolio && Boolean(store.doctorPortfolio?.enabled),
+    },
+    {
+      key: "stock",
+      label: isHospital ? "PTR/PTC Stock" : "Medicine Stock",
+      sub: "stock",
+      show: !isDoctorPortfolio,
+    },
+    { key: "brands", label: "New Brands", sub: "brands", show: !isDoctorPortfolio && store.newArrivals.length > 0 },
     { key: "doctors", label: "Doctors", sub: "doctors", show: isHospital && store.doctors.length > 0 },
     { key: "shop", label: "Order Online", sub: "shop", show: Boolean(store.billing?.ecommerceEnabled) },
     { key: "gallery", label: "Gallery & Map", sub: "gallery", show: true },
@@ -64,14 +86,23 @@ export function TenantShell({
               style={{ backgroundColor: primaryColor }}
               className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm"
             >
-              {isHospital ? <Building2 className="w-5 h-5" /> : "Rx"}
+              {isDoctorPortfolio ? (
+                <Stethoscope className="w-5 h-5" />
+              ) : isHospital ? (
+                <Building2 className="w-5 h-5" />
+              ) : (
+                "Rx"
+              )}
             </div>
             <div className="min-w-0">
               <div className="font-extrabold text-slate-900 text-xs sm:text-base truncate">
                 {store.storeName}
               </div>
               <div className="text-[11px] font-semibold text-slate-500 truncate">
-                DL: {store.drugLicenseNo} &bull; {store.city}
+                {isDoctorPortfolio
+                  ? `Reg: ${store.doctorPortfolio?.registrationNo || store.drugLicenseNo}`
+                  : `DL: ${store.drugLicenseNo}`}{" "}
+                &bull; {store.city}
               </div>
             </div>
           </Link>

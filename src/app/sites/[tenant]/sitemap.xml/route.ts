@@ -23,6 +23,9 @@ export async function GET(
     ...(store.billing?.ecommerceEnabled
       ? [`<url><loc>${base}/shop</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`]
       : []),
+    ...(store.doctorPortfolio?.enabled
+      ? [`<url><loc>${base}/portfolio</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`]
+      : []),
     ...(store.doctors.length > 0
       ? [`<url><loc>${base}/doctors</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>`]
       : []),
