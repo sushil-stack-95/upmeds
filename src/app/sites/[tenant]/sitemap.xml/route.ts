@@ -20,6 +20,9 @@ export async function GET(
     `<url><loc>${base}/stock</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
     `<url><loc>${base}/brands</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>`,
     `<url><loc>${base}/gallery</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
+    ...(store.billing?.ecommerceEnabled
+      ? [`<url><loc>${base}/shop</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`]
+      : []),
     ...(store.doctors.length > 0
       ? [`<url><loc>${base}/doctors</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>`]
       : []),

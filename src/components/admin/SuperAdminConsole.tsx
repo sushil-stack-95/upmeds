@@ -78,6 +78,7 @@ export function SuperAdminConsole({
   const [address, setAddress] = useState("");
   const [tagline, setTagline] = useState("");
   const [seoEnabled, setSeoEnabled] = useState(true);
+  const [ecommerceEnabled, setEcommerceEnabled] = useState(false);
   const [referralCode, setReferralCode] = useState("");
   const [referralCheckMsg, setReferralCheckMsg] = useState("");
   const [initialPaymentAmount, setInitialPaymentAmount] = useState("");
@@ -139,6 +140,7 @@ export function SuperAdminConsole({
           accentColor,
           surfaceMode,
           seoEnabled,
+          ecommerceEnabled,
           referralCode,
           initialPaymentAmount: Number(initialPaymentAmount || 0),
           initialTransactionRef,
@@ -203,6 +205,28 @@ export function SuperAdminConsole({
     const data = await res.json();
     if (res.ok && data.store) {
       setStores((prev) => prev.map((s) => (s.id === store.id ? data.store : s)));
+    }
+  }
+
+  async function toggleEcommerce(store: TenantStore) {
+    const nextEnabled = !Boolean(store.billing.ecommerceEnabled);
+    setErrorMsg("");
+    setSuccessMsg("");
+    const res = await fetch(`/api/tenants/${encodeURIComponent(store.subdomain)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        billing: { ...store.billing, ecommerceEnabled: nextEnabled },
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.store) {
+      setStores((prev) => prev.map((s) => (s.id === store.id ? data.store : s)));
+      setSuccessMsg(
+        `Online E-Commerce Orders ${nextEnabled ? "ENABLED" : "DISABLED"} for ${store.subdomain}.upmeds.in`
+      );
+    } else {
+      setErrorMsg(data.error || "Could not update e-commerce permission.");
     }
   }
 
@@ -633,6 +657,15 @@ export function SuperAdminConsole({
                   />
                   <span>Enable SEO Package ({planDefaults.seoMaintenanceAnnual} renewal)</span>
                 </label>
+                <label className="flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={ecommerceEnabled}
+                    onChange={(e) => setEcommerceEnabled(e.target.checked)}
+                    className="w-4 h-4 accent-emerald-700"
+                  />
+                  <span>Enable Optional E-Commerce &amp; Online Orders (WhatsApp + Custom Gateway)</span>
+                </label>
               </div>
             </div>
 
@@ -787,17 +820,31 @@ export function SuperAdminConsole({
                       </div>
                     </td>
                     <td className="px-5 py-3.5">
-                      <button
-                        type="button"
-                        onClick={() => toggleStatus(store)}
-                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer ${
-                          store.billing.status === "ACTIVE"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-rose-50 text-rose-700 border border-rose-200"
-                        }`}
-                      >
-                        {store.billing.status}
-                      </button>
+                      <div className="flex flex-col items-start gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(store)}
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer ${
+                            store.billing.status === "ACTIVE"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-rose-50 text-rose-700 border border-rose-200"
+                          }`}
+                        >
+                          {store.billing.status}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleEcommerce(store)}
+                          title="Click to allow or lock Online Order & E-Commerce for this store"
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer ${
+                            store.billing.ecommerceEnabled
+                              ? "bg-brand-50 text-brand-800 border border-brand-200"
+                              : "bg-slate-100 text-slate-600 border border-slate-200"
+                          }`}
+                        >
+                          E-Com: {store.billing.ecommerceEnabled ? "ON" : "OFF"}
+                        </button>
+                      </div>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex flex-wrap gap-2">
@@ -808,6 +855,15 @@ export function SuperAdminConsole({
                           <span>View Site</span>
                           <ExternalLink className="w-3 h-3" />
                         </Link>
+                        {store.billing.ecommerceEnabled && (
+                          <Link
+                            href={`/sites/${store.subdomain}/shop`}
+                            className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg"
+                          >
+                            <span>Shop</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </Link>
+                        )}
                         <Link
                           href={`/sites/${store.subdomain}/admin`}
                           className="inline-flex items-center gap-1 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1.5 rounded-lg"

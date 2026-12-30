@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  DEFAULT_ECOMMERCE_CONFIG,
   getStoreBySubdomainOrDomain,
   sanitizeStoreForAdmin,
   updateStoreAdminPassword,
@@ -53,24 +54,81 @@ export async function PATCH(
       });
     }
 
-    const updated = await updateTenantStore(cleanTenant, (store) => ({
-      ...store,
-      storeName: body.storeName ?? store.storeName,
-      city: body.city ?? store.city,
-      drugLicenseNo: body.drugLicenseNo ?? store.drugLicenseNo,
-      customDomain:
-        isSuper && body.customDomain !== undefined
-          ? body.customDomain || undefined
-          : store.customDomain,
-      owner: body.owner ? { ...store.owner, ...body.owner } : store.owner,
-      pharmacist: body.pharmacist
-        ? { ...store.pharmacist, ...body.pharmacist }
-        : store.pharmacist,
-      location: body.location ? { ...store.location, ...body.location } : store.location,
-      theme: body.theme ? { ...store.theme, ...body.theme } : store.theme,
-      billing:
-        isSuper && body.billing ? { ...store.billing, ...body.billing } : store.billing,
-    }));
+    if (body.ecommercePaymentConfig) {
+      const existingStore = await getStoreBySubdomainOrDomain(cleanTenant);
+      if (!existingStore) {
+        return NextResponse.json({ error: "Store not found." }, { status: 404 });
+      }
+      const allowedAfterPatch =
+        isSuper && body.billing && typeof body.billing.ecommerceEnabled === "boolean"
+          ? body.billing.ecommerceEnabled
+          : Boolean(existingStore.billing?.ecommerceEnabled);
+      if (!allowedAfterPatch) {
+        return NextResponse.json(
+          { error: "E-Commerce add-on is not enabled for this store. Ask Super Admin to enable it." },
+          { status: 403 }
+        );
+      }
+    }
+
+    const updated = await updateTenantStore(cleanTenant, (store) => {
+      const nextBilling =
+        isSuper && body.billing ? { ...store.billing, ...body.billing } : store.billing;
+      const currentEcom = store.ecommerce || {
+        paymentConfig: { ...DEFAULT_ECOMMERCE_CONFIG },
+        products: [],
+        orders: [],
+      };
+      const nextEcom = body.ecommercePaymentConfig
+        ? {
+            ...currentEcom,
+            paymentConfig: {
+              ...DEFAULT_ECOMMERCE_CONFIG,
+              ...currentEcom.paymentConfig,
+              allowWhatsappOrder: Boolean(body.ecommercePaymentConfig.allowWhatsappOrder),
+              allowCustomGateway: Boolean(body.ecommercePaymentConfig.allowCustomGateway),
+              allowPayOnPickup: Boolean(body.ecommercePaymentConfig.allowPayOnPickup),
+              gatewayProvider: String(
+                body.ecommercePaymentConfig.gatewayProvider || "Razorpay / Custom Link"
+              ).trim(),
+              gatewayUrl: String(body.ecommercePaymentConfig.gatewayUrl || "").trim(),
+              gatewayKeyId: String(body.ecommercePaymentConfig.gatewayKeyId || "").trim(),
+              upiId: String(body.ecommercePaymentConfig.upiId || "").trim(),
+              deliveryFee: Math.max(0, Number(body.ecommercePaymentConfig.deliveryFee) || 0),
+              freeDeliveryAbove: Math.max(
+                0,
+                Number(body.ecommercePaymentConfig.freeDeliveryAbove) || 0
+              ),
+              orderInstructions: String(
+                body.ecommercePaymentConfig.orderInstructions || ""
+              ).trim(),
+            },
+          }
+        : currentEcom;
+
+      return {
+        ...store,
+        storeName: body.storeName ?? store.storeName,
+        city: body.city ?? store.city,
+        drugLicenseNo: body.drugLicenseNo ?? store.drugLicenseNo,
+        whatsappNumber:
+          body.whatsappNumber !== undefined
+            ? String(body.whatsappNumber).replace(/[^\d]/g, "") || store.whatsappNumber
+            : store.whatsappNumber,
+        customDomain:
+          isSuper && body.customDomain !== undefined
+            ? body.customDomain || undefined
+            : store.customDomain,
+        owner: body.owner ? { ...store.owner, ...body.owner } : store.owner,
+        pharmacist: body.pharmacist
+          ? { ...store.pharmacist, ...body.pharmacist }
+          : store.pharmacist,
+        location: body.location ? { ...store.location, ...body.location } : store.location,
+        theme: body.theme ? { ...store.theme, ...body.theme } : store.theme,
+        billing: nextBilling,
+        ecommerce: nextEcom,
+      };
+    });
 
     return NextResponse.json({ ok: true, store: sanitizeStoreForAdmin(updated) });
   } catch (err) {

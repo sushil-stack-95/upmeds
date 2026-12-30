@@ -10,6 +10,7 @@ import {
   MapPin,
   QrCode,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Stethoscope,
   UserCheck,
@@ -17,6 +18,7 @@ import {
 import type { PublicTenantStore } from "@/types/tenant";
 import { TenantContactBox } from "@/components/tenant/TenantContactBox";
 import { TenantShell } from "@/components/tenant/TenantShell";
+import { TenantShopView } from "@/components/tenant/TenantShopView";
 import { TenantStockView } from "@/components/tenant/TenantStockView";
 
 export function TenantStorefront({
@@ -118,6 +120,15 @@ export function TenantStorefront({
                 <QrCode className="w-4 h-4" />
                 <span>Print Counter QR Poster</span>
               </Link>
+              {store.billing?.ecommerceEnabled && (
+                <Link
+                  href={linkTo("shop")}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Order Online</span>
+                </Link>
+              )}
             </div>
           </div>
 
@@ -285,6 +296,9 @@ export function TenantStorefront({
             </div>
           </section>
         )}
+
+        {/* Optional Super-Admin Enabled Online Order Shop Preview */}
+        <TenantShopView store={store} basePath={basePath} previewLimit={4} />
 
         {/* Medicine Brands / PTR & PTC Compact Preview + View More */}
         <TenantStockView store={store} basePath={basePath} previewLimit={5} />

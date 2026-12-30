@@ -11,7 +11,7 @@ const SURFACE_BG: Record<PublicTenantStore["theme"]["surfaceMode"], string> = {
   clinical: "bg-sky-50/40",
 };
 
-export type TenantPageKey = "home" | "stock" | "brands" | "doctors" | "gallery";
+export type TenantPageKey = "home" | "stock" | "brands" | "doctors" | "shop" | "gallery";
 
 export function TenantShell({
   store,
@@ -43,6 +43,7 @@ export function TenantShell({
     { key: "stock", label: isHospital ? "PTR/PTC Stock" : "Medicine Stock", sub: "stock", show: true },
     { key: "brands", label: "New Brands", sub: "brands", show: store.newArrivals.length > 0 },
     { key: "doctors", label: "Doctors", sub: "doctors", show: isHospital && store.doctors.length > 0 },
+    { key: "shop", label: "Order Online", sub: "shop", show: Boolean(store.billing?.ecommerceEnabled) },
     { key: "gallery", label: "Gallery & Map", sub: "gallery", show: true },
   ];
 

@@ -14,6 +14,7 @@ import {
   Palette,
   Plus,
   QrCode,
+  ShoppingBag,
   Sparkles,
   Stethoscope,
   Trash2,
@@ -21,8 +22,9 @@ import {
 import type { PaymentRecord, TenantStore, ThemeTemplate } from "@/types/tenant";
 import type { UserRole } from "@/lib/rbacAuth";
 import { THEME_PRESETS } from "@/config/themes";
+import { StoreEcommerceAdminTab } from "@/components/admin/StoreEcommerceAdminTab";
 
-type AdminTab = "theme" | "brands" | "arrivals" | "doctors" | "inquiries" | "payments";
+type AdminTab = "theme" | "brands" | "arrivals" | "doctors" | "shop" | "inquiries" | "payments";
 
 export function StoreAdminConsole({
   initialStore,
@@ -367,6 +369,13 @@ export function StoreAdminConsole({
             { id: "brands" as const, label: `Excel & Brands (${store.brands.length})`, icon: FileSpreadsheet },
             { id: "arrivals" as const, label: `New Arrivals SEO (${store.newArrivals.length})`, icon: Sparkles },
             { id: "doctors" as const, label: `Hospital Doctors (${store.doctors.length})`, icon: Stethoscope },
+            {
+              id: "shop" as const,
+              label: store.billing?.ecommerceEnabled
+                ? `Online Shop (${store.ecommerce?.products?.length || 0})`
+                : "Online Shop (Locked)",
+              icon: ShoppingBag,
+            },
             { id: "inquiries" as const, label: `Inquiries (${store.inquiries.length})`, icon: Inbox },
             { id: "payments" as const, label: `Payments History (${initialPayments.length})`, icon: IndianRupee },
           ].map((item) => {
@@ -917,6 +926,17 @@ export function StoreAdminConsole({
               </div>
             )}
           </div>
+        )}
+
+        {/* TAB 4B: OPTIONAL E-COMMERCE & ONLINE ORDERS */}
+        {tab === "shop" && (
+          <StoreEcommerceAdminTab
+            store={store}
+            setStore={setStore}
+            basePath={basePath}
+            flash={flash}
+            setError={setError}
+          />
         )}
 
         {/* TAB 6: PAYMENTS HISTORY */}

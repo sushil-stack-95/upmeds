@@ -63,8 +63,79 @@ const SEED_STORES: TenantStore[] = [
       renewalAmount: "₹4,500 / yr",
       seoMaintenanceAnnual: "+₹500 / yr",
       seoEnabled: true,
+      ecommerceEnabled: true,
       status: "ACTIVE",
       expiresAt: "2027-12-30",
+    },
+    ecommerce: {
+      paymentConfig: {
+        allowWhatsappOrder: true,
+        allowCustomGateway: true,
+        allowPayOnPickup: true,
+        gatewayProvider: "Razorpay / UPI Payment Link",
+        gatewayUrl: "https://razorpay.me/@sharmamedicaldemo",
+        gatewayKeyId: "",
+        upiId: "sharmamedical@upi",
+        deliveryFee: 30,
+        freeDeliveryAbove: 499,
+        orderInstructions:
+          "Same-day local delivery in Aminabad & Lucknow. Prescription items verified before dispatch.",
+      },
+      products: [
+        {
+          id: "prod_dolo_650",
+          name: "Dolo 650mg Strip (15 Tablets)",
+          brandName: "Dolo 650",
+          category: "Fever & Pain",
+          packSize: "15 Tablets",
+          price: 30,
+          mrp: 34,
+          description: "Paracetamol IP 650mg fever and mild pain relief tablets.",
+          inStock: true,
+          rxRequired: false,
+          updatedAt: "2026-12-29",
+        },
+        {
+          id: "prod_ors_electral",
+          name: "Electral ORS Hydration Sachet (21.8g)",
+          brandName: "Electral",
+          category: "Hydration & Wellness",
+          packSize: "21.8g Sachet",
+          price: 21,
+          mrp: 24,
+          description: "WHO formula Oral Rehydration Salts for electrolyte balance.",
+          inStock: true,
+          rxRequired: false,
+          updatedAt: "2026-12-29",
+        },
+        {
+          id: "prod_volini_75g",
+          name: "Volini Pain Relief Gel (75g)",
+          brandName: "Volini",
+          category: "Pain Care",
+          packSize: "75g Tube",
+          price: 225,
+          mrp: 245,
+          description: "Topical diclofenac gel for joint, back, and sprain pain relief.",
+          inStock: true,
+          rxRequired: false,
+          updatedAt: "2026-12-29",
+        },
+        {
+          id: "prod_accu_check",
+          name: "Accu-Chek Active 50 Test Strips",
+          brandName: "Accu-Chek",
+          category: "Diabetes Care",
+          packSize: "50 Strips Box",
+          price: 890,
+          mrp: 999,
+          description: "Blood glucose monitoring test strips (genuine cold-stored pack).",
+          inStock: true,
+          rxRequired: false,
+          updatedAt: "2026-12-29",
+        },
+      ],
+      orders: [],
     },
     referral: {
       marketingMemberId: "mkt_demo_rahul",
@@ -543,15 +614,42 @@ export async function getStoreBySubdomainOrDomain(
   );
 }
 
+export const DEFAULT_ECOMMERCE_CONFIG = {
+  allowWhatsappOrder: true,
+  allowCustomGateway: false,
+  allowPayOnPickup: true,
+  gatewayProvider: "Razorpay / Custom Link",
+  gatewayUrl: "",
+  gatewayKeyId: "",
+  upiId: "",
+  deliveryFee: 0,
+  freeDeliveryAbove: 499,
+  orderInstructions: "",
+};
+
 export function sanitizeStoreForAdmin(store: TenantStore): TenantStore {
   const { adminPasswordHash: _hash, ...rest } = store;
   void _hash;
-  return rest;
+  return {
+    ...rest,
+    billing: {
+      ...rest.billing,
+      ecommerceEnabled: Boolean(rest.billing?.ecommerceEnabled),
+    },
+    ecommerce: {
+      paymentConfig: {
+        ...DEFAULT_ECOMMERCE_CONFIG,
+        ...(rest.ecommerce?.paymentConfig || {}),
+      },
+      products: Array.isArray(rest.ecommerce?.products) ? rest.ecommerce.products : [],
+      orders: Array.isArray(rest.ecommerce?.orders) ? rest.ecommerce.orders : [],
+    },
+  };
 }
 
 /**
  * Strips private Doctor fields (homeAddress, contactNumber, emergencyContact),
- * private inquiries, and admin credentials before returning store data to public routes.
+ * private inquiries, customer orders, and admin credentials before returning store data to public routes.
  */
 export function toPublicTenantStore(store: TenantStore): PublicTenantStore {
   const {
@@ -559,13 +657,28 @@ export function toPublicTenantStore(store: TenantStore): PublicTenantStore {
     doctors,
     adminPasswordHash: _hash,
     adminEmail: _adminEmail,
+    ecommerce,
     ...rest
   } = store;
   void _inquiries;
   void _hash;
   void _adminEmail;
+  const ecommerceEnabled = Boolean(store.billing?.ecommerceEnabled);
   return {
     ...rest,
+    billing: {
+      ...rest.billing,
+      ecommerceEnabled,
+    },
+    ecommerce: ecommerceEnabled
+      ? {
+          paymentConfig: {
+            ...DEFAULT_ECOMMERCE_CONFIG,
+            ...(ecommerce?.paymentConfig || {}),
+          },
+          products: Array.isArray(ecommerce?.products) ? ecommerce.products : [],
+        }
+      : undefined,
     doctors: doctors
       .filter((d) => d.isActive)
       .map(({ homeAddress: _h, contactNumber: _c, emergencyContact: _e, ...pub }) => {
@@ -593,6 +706,7 @@ export async function createTenantStore(input: {
   surfaceMode: "light" | "warm" | "clinical";
   tagline: string;
   seoEnabled: boolean;
+  ecommerceEnabled?: boolean;
   ownerName: string;
   pharmacistName: string;
   pharmacistRegNo: string;
@@ -693,8 +807,14 @@ export async function createTenantStore(input: {
       renewalAmount: defaults.renewalAmount,
       seoMaintenanceAnnual: defaults.seoMaintenanceAnnual,
       seoEnabled: input.seoEnabled,
+      ecommerceEnabled: Boolean(input.ecommerceEnabled),
       status: "ACTIVE",
       expiresAt: nextYear.toISOString().slice(0, 10),
+    },
+    ecommerce: {
+      paymentConfig: { ...DEFAULT_ECOMMERCE_CONFIG },
+      products: [],
+      orders: [],
     },
     referral,
     brands: [],

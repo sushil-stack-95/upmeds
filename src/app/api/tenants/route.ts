@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
       surfaceMode: body.surfaceMode || "light",
       tagline: String(body.tagline || ""),
       seoEnabled: Boolean(body.seoEnabled),
+      ecommerceEnabled: Boolean(body.ecommerceEnabled),
       ownerName: String(body.ownerName || ""),
       pharmacistName: String(body.pharmacistName || ""),
       pharmacistRegNo: String(body.pharmacistRegNo || ""),

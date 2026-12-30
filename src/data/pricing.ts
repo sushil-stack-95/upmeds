@@ -409,4 +409,12 @@ export const optionalAddOns = [
     descEn: "Durable physical QR display for billing counters, plus printable A4 PDF included free in every plan.",
     descHi: "बिलिंग काउंटर के लिए टिकाऊ QR स्टैंडी (प्रिंट-रेडी A4 PDF हर प्लान में मुफ्त शामिल है)।",
   },
+  {
+    titleEn: "Optional E-Commerce & Online Order Add-On",
+    titleHi: "वैकल्पिक ई-कॉमर्स व ऑनलाइन ऑर्डर ऐड-ऑन",
+    priceEn: "₹4,000 – ₹6,000 (Standard) • ₹7,000 – ₹10,000 (Metro) + ₹1,500/yr Maint.",
+    priceHi: "₹4,000 – ₹6,000 (स्टैंडर्ड) • ₹7,000 – ₹10,000 (मेट्रो) + ₹1,500/वर्ष मेंटेनेंस",
+    descEn: "Super-Admin activated online shop per store: product listing, cart, WhatsApp Order & Pharmacy Custom Payment Gateway / UPI integration.",
+    descHi: "सुपर एडमिन द्वारा अनुमोदित ऑनलाइन शॉप मॉड्यूल: प्रोडक्ट लिस्टिंग, कार्ट, WhatsApp ऑर्डर व फार्मेसी कस्टम पेमेंट गेटवे / UPI इंटीग्रेशन।",
+  },
 ];

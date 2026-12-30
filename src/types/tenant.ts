@@ -25,6 +25,7 @@ export interface StoreBilling {
   renewalAmount: string;
   seoMaintenanceAnnual: string;
   seoEnabled: boolean;
+  ecommerceEnabled?: boolean;
   status: "ACTIVE" | "SUSPENDED";
   expiresAt: string;
 }
@@ -122,6 +123,84 @@ export interface StoreInquiry {
   createdAt: string;
 }
 
+export interface EcommerceProduct {
+  id: string;
+  name: string;
+  brandName: string;
+  category: string;
+  packSize: string;
+  price: number;
+  mrp: number;
+  description: string;
+  imageUrl?: string;
+  inStock: boolean;
+  rxRequired?: boolean;
+  updatedAt: string;
+}
+
+export interface EcommercePaymentConfig {
+  allowWhatsappOrder: boolean;
+  allowCustomGateway: boolean;
+  allowPayOnPickup: boolean;
+  gatewayProvider: string;
+  gatewayUrl: string;
+  gatewayKeyId?: string;
+  upiId?: string;
+  deliveryFee: number;
+  freeDeliveryAbove: number;
+  orderInstructions?: string;
+}
+
+export interface EcommerceOrderItem {
+  productId: string;
+  name: string;
+  packSize: string;
+  price: number;
+  qty: number;
+  lineTotal: number;
+}
+
+export type EcommerceOrderStatus =
+  | "NEW"
+  | "CONFIRMED"
+  | "DISPATCHED"
+  | "DELIVERED"
+  | "CANCELLED";
+
+export type EcommercePaymentMethod =
+  | "WHATSAPP"
+  | "CUSTOM_GATEWAY"
+  | "PAY_ON_PICKUP";
+
+export interface EcommerceOrder {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryAddress: string;
+  fulfillmentType: "DELIVERY" | "PICKUP";
+  paymentMethod: EcommercePaymentMethod;
+  paymentRef?: string;
+  items: EcommerceOrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  totalAmount: number;
+  status: EcommerceOrderStatus;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface StoreEcommerce {
+  paymentConfig: EcommercePaymentConfig;
+  products: EcommerceProduct[];
+  orders: EcommerceOrder[];
+}
+
+export interface PublicStoreEcommerce {
+  paymentConfig: EcommercePaymentConfig;
+  products: EcommerceProduct[];
+}
+
 export interface TenantStore {
   id: string;
   subdomain: string;
@@ -162,6 +241,7 @@ export interface TenantStore {
   theme: StoreTheme;
   billing: StoreBilling;
   referral?: StoreReferral;
+  ecommerce?: StoreEcommerce;
   brands: MedicineBrand[];
   newArrivals: NewBrandArrival[];
   doctors: DoctorRecord[];
@@ -171,6 +251,7 @@ export interface TenantStore {
 }
 
 export interface PublicTenantStore
-  extends Omit<TenantStore, "doctors" | "inquiries"> {
+  extends Omit<TenantStore, "doctors" | "inquiries" | "ecommerce"> {
   doctors: PublicDoctorRecord[];
+  ecommerce?: PublicStoreEcommerce;
 }
