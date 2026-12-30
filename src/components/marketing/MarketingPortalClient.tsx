@@ -14,6 +14,8 @@ import {
   Phone,
   Plus,
   Search,
+  Settings,
+  ShieldCheck,
   Smartphone,
   UserPlus,
 } from "lucide-react";
@@ -47,7 +49,8 @@ export function MarketingPortalClient({
   const [member, setMember] = useState<PublicMarketingMember | null>(initialMember);
   const [visits, setVisits] = useState<MarketingVisit[]>(initialVisits);
   const [referrals, setReferrals] = useState<ReferredStoreItem[]>(initialReferrals);
-  const [appTab, setAppTab] = useState<"add" | "visits" | "referrals">("add");
+  const [appTab, setAppTab] = useState<"add" | "visits" | "referrals" | "settings">("add");
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [copiedRef, setCopiedRef] = useState(false);
   const [authTab, setAuthTab] = useState<"login" | "register">("login");
   const [busy, setBusy] = useState(false);
@@ -867,6 +870,98 @@ export function MarketingPortalClient({
                 )}
               </div>
             )}
+
+            {/* Settings Tab (Account Details + Safe Logout Option) */}
+            {appTab === "settings" && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 max-w-xl mx-auto">
+                <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                  <span className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                    <Settings className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900">
+                      Account &amp; App Settings
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      upmeds Field App &bull; Persistent Session
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500 font-semibold">Marketing Rep Name</span>
+                    <span className="font-bold text-slate-900">{member.name}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500 font-semibold">Phone</span>
+                    <span className="font-mono font-bold text-slate-900">{member.phone}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-slate-500 font-semibold">Email</span>
+                    <span className="font-mono text-slate-800">{member.email}</span>
+                  </div>
+                  <div className="flex justify-between items-center gap-2 pt-1 border-t border-slate-200">
+                    <span className="text-slate-500 font-semibold">Referral Code</span>
+                    <button
+                      type="button"
+                      onClick={copyReferralCode}
+                      className="inline-flex items-center gap-1 font-mono font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg cursor-pointer"
+                    >
+                      <span>{member.referralCode}</span>
+                      <Copy className="w-3 h-3" />
+                      {copiedRef && <span className="text-[10px]">Copied!</span>}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 flex items-center gap-2.5 text-xs text-emerald-900 font-semibold">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>
+                    Login session active (365-day persistence). Closing the app will not log you out.
+                  </span>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                  <div className="text-xs font-bold text-slate-600">Account Session</div>
+                  {!confirmLogout ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmLogout(true)}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs py-3 px-4 rounded-xl cursor-pointer transition"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Logout from Field App</span>
+                    </button>
+                  ) : (
+                    <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 space-y-3">
+                      <p className="text-xs font-bold text-rose-900">
+                        Confirm Logout? You will need your password to sign back in.
+                      </p>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setConfirmLogout(false);
+                            await handleLogout();
+                          }}
+                          className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-2.5 rounded-xl cursor-pointer"
+                        >
+                          Yes, Logout
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmLogout(false)}
+                          className="flex-1 bg-white border border-slate-300 text-slate-700 font-bold text-xs py-2.5 rounded-xl cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </>
         )}
       </main>
@@ -875,7 +970,7 @@ export function MarketingPortalClient({
       {isMobileApp && member && (
         <nav
           aria-label="Field App Bottom Navigation"
-          className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-lg grid grid-cols-3 text-xs font-bold"
+          className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-lg grid grid-cols-4 text-[11px] font-bold"
         >
           <button
             type="button"
@@ -906,6 +1001,19 @@ export function MarketingPortalClient({
           >
             <Award className="w-5 h-5" />
             <span>Referrals ({referrals.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmLogout(false);
+              setAppTab("settings");
+            }}
+            className={`py-3 flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+              appTab === "settings" ? "text-brand-700 bg-brand-50/70" : "text-slate-500"
+            }`}
+          >
+            <Settings className="w-5 h-5" />
+            <span>Settings</span>
           </button>
         </nav>
       )}
