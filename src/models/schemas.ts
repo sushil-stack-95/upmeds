@@ -332,6 +332,15 @@ const LeadInquirySchema = new Schema(
   { collection: "lead_inquiries" }
 );
 
+const SiteVisitSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true, index: true },
+    count: { type: Number, default: 0 },
+    updatedAt: { type: String, required: true },
+  },
+  { collection: "site_visits" }
+);
+
 export const StoreModel =
   mongoose.models.Store || mongoose.model("Store", StoreSchema);
 export const PaymentModel =
@@ -345,3 +354,6 @@ export const MarketingVisitModel =
 export const LeadInquiryModel =
   mongoose.models.LeadInquiry ||
   mongoose.model("LeadInquiry", LeadInquirySchema);
+export const SiteVisitModel =
+  mongoose.models.SiteVisit ||
+  mongoose.model("SiteVisit", SiteVisitSchema);

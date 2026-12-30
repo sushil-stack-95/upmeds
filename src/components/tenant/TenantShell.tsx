@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Building2, Phone, QrCode, Settings, Stethoscope } from "lucide-react";
 import type { PublicTenantStore } from "@/types/tenant";
+import { VisitCounterBadge } from "@/components/VisitCounterBadge";
 
 const SURFACE_BG: Record<PublicTenantStore["theme"]["surfaceMode"], string> = {
   light: "bg-slate-50",
@@ -195,8 +196,15 @@ export function TenantShell({
       <footer className="bg-slate-900 text-slate-300 py-8 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div>
-            <strong className="text-white">{store.storeName}</strong> &bull; DL: {store.drugLicenseNo}
+            <strong className="text-white">{store.storeName}</strong> &bull;{" "}
+            {isDoctorPortfolio
+              ? `Reg: ${store.doctorPortfolio?.registrationNo || store.drugLicenseNo}`
+              : `DL: ${store.drugLicenseNo}`}
           </div>
+          <VisitCounterBadge
+            siteKey={`tenant:${store.subdomain}`}
+            label="Website Visits"
+          />
           <div className="flex flex-wrap items-center gap-4">
             <Link href={linkTo("stock")} className="hover:text-white underline">
               Medicine Stock

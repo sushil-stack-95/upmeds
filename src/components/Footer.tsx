@@ -7,6 +7,7 @@ import { useAppContext } from "@/components/LanguageProvider";
 import { copy } from "@/data/translations";
 import { siteConfig, getWhatsAppUrl } from "@/config/site";
 import { upCities } from "@/data/cities";
+import { VisitCounterBadge } from "@/components/VisitCounterBadge";
 
 export function Footer() {
   const { lang } = useAppContext();
@@ -129,6 +130,10 @@ export function Footer() {
             <span>
               © 2026 upmeds.in — {t.footerRights}
             </span>
+            <VisitCounterBadge
+              siteKey="main"
+              label={lang === "hi" ? "वेबसाइट विजिट" : "Website Visits"}
+            />
             <span>{t.footerNote}</span>
           </div>
         </div>
