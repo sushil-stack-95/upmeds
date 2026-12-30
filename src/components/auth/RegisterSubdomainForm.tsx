@@ -177,10 +177,10 @@ export function RegisterSubdomainForm() {
             onChange={(e) => handlePlanChange(e.target.value as PlanType)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
           >
-            <option value="SMALL_RETAIL">Small Retail (₹3.5k–₹4k Setup + ₹1.5k Server)</option>
-            <option value="STANDARD_RETAIL">Standard Retail (₹10k Setup + ₹1.5k Server)</option>
-            <option value="WHOLESALE_AGENCY">Wholesale Agency (₹15k Setup + ₹3k–₹4k Server)</option>
-            <option value="HOSPITAL_PHARMACY">Hospital Pharmacy (₹20k + ₹7k Setup)</option>
+            <option value="SMALL_RETAIL">Small Retail (₹3,500 – ₹4,000 Setup + ₹1,500 Server)</option>
+            <option value="STANDARD_RETAIL">Standard Retail (₹10,000 Setup + ₹1,500 Server)</option>
+            <option value="WHOLESALE_AGENCY">Wholesale Agency (₹15,000 Setup + ₹3,000 – ₹4,000 Server)</option>
+            <option value="HOSPITAL_PHARMACY">Hospital Pharmacy (₹20,000 + ₹7,000 Setup)</option>
           </select>
         </div>
 

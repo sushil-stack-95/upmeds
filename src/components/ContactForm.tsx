@@ -8,10 +8,10 @@ import { siteConfig, getWhatsAppUrl } from "@/config/site";
 import type { BusinessTypeOption } from "@/data/pricing";
 
 const businessTypeOptions: { value: BusinessTypeOption; labelEn: string; labelHi: string }[] = [
-  { value: "Small Retail Store", labelEn: "Small Retail Store (₹3.5k–₹4k Setup)", labelHi: "छोटा रिटेल स्टोर (₹3.5k–₹4k सेटअप)" },
-  { value: "Standard Retail Pharmacy", labelEn: "Standard Retail Pharmacy (₹10k Setup + ₹1.5k Server)", labelHi: "स्टैंडर्ड रिटेल फार्मेसी (₹10k सेटअप + ₹1.5k सर्वर)" },
-  { value: "Wholesale Agency / Distributor", labelEn: "Wholesale Agency / Distributor (₹15k Setup)", labelHi: "होलसेल एजेंसी / डिस्ट्रीब्यूटर (₹15k सेटअप)" },
-  { value: "Hospital Pharmacy", labelEn: "Hospital Pharmacy (₹20k + ₹7k Setup)", labelHi: "अस्पताल फार्मेसी (₹20k + ₹7k सेटअप)" },
+  { value: "Small Retail Store", labelEn: "Small Retail Store (₹3,500 – ₹4,000 Setup)", labelHi: "छोटा रिटेल स्टोर (₹3,500 – ₹4,000 सेटअप)" },
+  { value: "Standard Retail Pharmacy", labelEn: "Standard Retail Pharmacy (₹10,000 Setup + ₹1,500 Server)", labelHi: "स्टैंडर्ड रिटेल फार्मेसी (₹10,000 सेटअप + ₹1,500 सर्वर)" },
+  { value: "Wholesale Agency / Distributor", labelEn: "Wholesale Agency / Distributor (₹15,000 Setup)", labelHi: "होलसेल एजेंसी / डिस्ट्रीब्यूटर (₹15,000 सेटअप)" },
+  { value: "Hospital Pharmacy", labelEn: "Hospital Pharmacy (₹20,000 + ₹7,000 Setup)", labelHi: "अस्पताल फार्मेसी (₹20,000 + ₹7,000 सेटअप)" },
 ];
 
 export function ContactForm() {

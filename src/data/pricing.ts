@@ -270,8 +270,8 @@ export const diyComparisonRows: ComparisonRow[] = [
     itemHi: "डोमेन + क्लाउड होस्टिंग + MongoDB सर्वर (पहला वर्ष)",
     diyEn: "₹4,000 – ₹7,000 / yr",
     diyHi: "₹4,000 – ₹7,000 / वर्ष",
-    upmedsEn: "₹1,500 (Standard) • ₹3k–₹4k (Wholesale)",
-    upmedsHi: "₹1,500 (स्टैंडर्ड) • ₹3k–₹4k (होलसेल)",
+    upmedsEn: "₹1,500 (Standard) • ₹3,000 – ₹4,000 (Wholesale)",
+    upmedsHi: "₹1,500 (स्टैंडर्ड) • ₹3,000 – ₹4,000 (होलसेल)",
   },
   {
     itemEn: "Website Making, Admin Panel & Compliance Setup",
@@ -322,8 +322,8 @@ export const metroDiyComparisonRows: ComparisonRow[] = [
     itemHi: "डोमेन + हाई-स्पीड क्लाउड होस्टिंग + MongoDB (पहला वर्ष)",
     diyEn: "₹6,000 – ₹10,000 / yr",
     diyHi: "₹6,000 – ₹10,000 / वर्ष",
-    upmedsEn: "₹2,500 (Metro Standard) • ₹4.5k–₹5.5k (Wholesale)",
-    upmedsHi: "₹2,500 (मेट्रो स्टैंडर्ड) • ₹4.5k–₹5.5k (होलसेल)",
+    upmedsEn: "₹2,500 (Metro Standard) • ₹4,500 – ₹5,500 (Wholesale)",
+    upmedsHi: "₹2,500 (मेट्रो स्टैंडर्ड) • ₹4,500 – ₹5,500 (होलसेल)",
   },
   {
     itemEn: "Metro Agency Custom Website Making & Admin Panel",
