@@ -4,6 +4,8 @@ export type BusinessTypeOption =
   | "Wholesale Agency / Distributor"
   | "Hospital Pharmacy";
 
+export type PricingRegion = "standard" | "metro";
+
 export interface PricingTier {
   id: string;
   selectValue: BusinessTypeOption;
@@ -139,6 +141,119 @@ export const pricingTiers: PricingTier[] = [
   },
 ];
 
+export const metroPricingTiers: PricingTier[] = [
+  {
+    id: "metro-small-retail",
+    selectValue: "Small Retail Store",
+    nameEn: "Metro Retail Starter",
+    nameHi: "मेट्रो रिटेल स्टार्टर",
+    subEn: "Tier-1 / NCR neighborhood pharmacy",
+    subHi: "मेट्रो / दिल्ली NCR लोकल मेडिकल स्टोर",
+    setupPrice: "₹5,000 – ₹6,000",
+    setupLabelEn: "One-Time Making & Compliance Setup",
+    setupLabelHi: "वन-टाइम मेकिंग व कम्प्लायंस सेटअप",
+    firstYearServerEn: "1st Year Server & Subdomain: ₹2,000",
+    firstYearServerHi: "पहला वर्ष सर्वर व सबडोमेन: ₹2,000",
+    renewalEn: "Renewal (2nd Yr+): ₹4,000 / yr",
+    renewalHi: "रिन्यूअल (दूसरे वर्ष से): ₹4,000 / वर्ष",
+    seoAddonEn: "Metro Local SEO Maint. (2nd Yr+): +₹1,000 / yr",
+    seoAddonHi: "मेट्रो लोकल SEO मेंटेनेंस (2nd Yr+): +₹1,000 / वर्ष",
+    featuresEn: [
+      "Subdomain or Custom Domain Ready",
+      "Drug License & Pharmacist Profile",
+      "Weekly Stock List + Printable A4 QR Poster",
+    ],
+    featuresHi: [
+      "सबडोमेन या कस्टम डोमेन रेडी",
+      "ड्रग लाइसेंस व फार्मासिस्ट प्रोफाइल",
+      "साप्ताहिक स्टॉक लिस्ट + A4 QR पोस्टर",
+    ],
+  },
+  {
+    id: "metro-standard-retail",
+    selectValue: "Standard Retail Pharmacy",
+    popular: true,
+    nameEn: "Metro Standard Pharmacy",
+    nameHi: "मेट्रो स्टैंडर्ड फार्मेसी",
+    subEn: "High-competition Metro store + Local SEO",
+    subHi: "हाई-कॉम्पिटिशन मेट्रो स्टोर + लोकल SEO",
+    setupPrice: "₹14,000",
+    setupLabelEn: "One-Time Setup (Making, Custom Branding & Services)",
+    setupLabelHi: "वन-टाइम सेटअप (मेकिंग, कस्टम ब्रांडिंग व सेवाएं)",
+    firstYearServerEn: "1st Year High-Speed Server & Domain: ₹2,500",
+    firstYearServerHi: "पहला वर्ष हाई-स्पीड सर्वर व डोमेन: ₹2,500",
+    renewalEn: "Renewal (2nd Yr+): ₹6,000 / yr",
+    renewalHi: "रिन्यूअल (दूसरे वर्ष से): ₹6,000 / वर्ष",
+    seoAddonEn: "Metro Local SEO Maint. (2nd Yr+): +₹1,000 / yr",
+    seoAddonHi: "मेट्रो लोकल SEO मेंटेनेंस (2nd Yr+): +₹1,000 / वर्ष",
+    featuresEn: [
+      "Excel Bulk Upload + New Arrivals Auto-SEO",
+      "Custom Domain Support + Multi-Slot Gallery",
+      "Google Maps & High-Intent Local Search Schema",
+    ],
+    featuresHi: [
+      "Excel बल्क अपलोड + नए ब्रांड्स ऑटो-SEO",
+      "कस्टम डोमेन सपोर्ट + मल्टी-स्लॉट गैलरी",
+      "Google मैप्स व लोकल सर्च Schema",
+    ],
+  },
+  {
+    id: "metro-wholesale-agency",
+    selectValue: "Wholesale Agency / Distributor",
+    nameEn: "Metro Wholesale / C&F",
+    nameHi: "मेट्रो होलसेल / C&F एजेंसी",
+    subEn: "Metro distributors, stockists & chains",
+    subHi: "मेट्रो डिस्ट्रीब्यूटर, स्टॉकिस्ट एवं चेन",
+    setupPrice: "₹20,000",
+    setupLabelEn: "One-Time Setup (Making & B2B Portal)",
+    setupLabelHi: "वन-टाइम सेटअप (मेकिंग व B2B पोर्टल)",
+    firstYearServerEn: "1st Year Server & Domain: ₹4,500 – ₹5,500",
+    firstYearServerHi: "पहला वर्ष सर्वर व डोमेन: ₹4,500 – ₹5,500",
+    renewalEn: "Renewal (2nd Yr+): ₹8,000 / yr",
+    renewalHi: "रिन्यूअल (दूसरे वर्ष से): ₹8,000 / वर्ष",
+    seoAddonEn: "Metro B2B SEO Maint. (2nd Yr+): +₹1,000 / yr",
+    seoAddonHi: "मेट्रो B2B SEO मेंटेनेंस (2nd Yr+): +₹1,000 / वर्ष",
+    featuresEn: [
+      "Large SKU Catalog + PTR/PTC Wholesale Sync",
+      "Priority B2B Lead Routing & Email Alerts",
+      "3-Month Stock History & Multi-Branch Ready",
+    ],
+    featuresHi: [
+      "बड़ा SKU कैटलॉग व PTR/PTC होलसेल सिंक",
+      "प्रायोरिटी B2B लीड व ईमेल अलर्ट",
+      "3 माह स्टॉक हिस्ट्री व मल्टी-ब्रांच रेडी",
+    ],
+  },
+  {
+    id: "metro-hospital-pharmacy",
+    selectValue: "Hospital Pharmacy",
+    dark: true,
+    nameEn: "Metro Hospital Pharmacy",
+    nameHi: "मेट्रो अस्पताल फार्मेसी",
+    subEn: "Multi-specialty Metro hospital + IPD/OPD",
+    subHi: "मल्टी-स्पेशलिटी मेट्रो अस्पताल + IPD/OPD",
+    setupPrice: "₹28,000 + ₹10,000",
+    setupLabelEn: "Hospital Website Making + Pharmacy Module",
+    setupLabelHi: "अस्पताल वेबसाइट मेकिंग + फार्मेसी मॉड्यूल",
+    firstYearServerEn: "1st Year Server: Scalable Backend & High-Traffic DB",
+    firstYearServerHi: "पहला वर्ष सर्वर: स्केलेबल बैकएंड व हाई-ट्रैफिक DB",
+    renewalEn: "Renewal (2nd Yr+): ₹12,000+ / yr (Domain, Server & SLA)",
+    renewalHi: "रिन्यूअल (2nd Yr+): ₹12,000+ / वर्ष (डोमेन, सर्वर व SLA)",
+    seoAddonEn: "Metro Hospital SEO Maint.: +₹2,000 – ₹3,000 / yr",
+    seoAddonHi: "मेट्रो अस्पताल SEO मेंटेनेंस: +₹2,000 – ₹3,000 / वर्ष",
+    featuresEn: [
+      "Multi-Department Doctors Directory (Privacy Locked)",
+      "IPD / OPD / Emergency PTR & PTC Transparency",
+      "Dedicated DB Isolation + Priority Support SLA",
+    ],
+    featuresHi: [
+      "मल्टी-डिपार्टमेंट डॉक्टर्स डायरेक्टरी (प्राइवेसी लॉक्ड)",
+      "IPD / OPD / इमरजेंसी PTR व PTC टेबल",
+      "डेडिकेटेड DB आइसोलेशन + प्रायोरिटी सपोर्ट",
+    ],
+  },
+];
+
 export interface ComparisonRow {
   itemEn: string;
   itemHi: string;
@@ -201,20 +316,64 @@ export const diyComparisonRows: ComparisonRow[] = [
   },
 ];
 
+export const metroDiyComparisonRows: ComparisonRow[] = [
+  {
+    itemEn: "Domain + High-Speed Cloud Hosting + MongoDB (1st Yr)",
+    itemHi: "डोमेन + हाई-स्पीड क्लाउड होस्टिंग + MongoDB (पहला वर्ष)",
+    diyEn: "₹6,000 – ₹10,000 / yr",
+    diyHi: "₹6,000 – ₹10,000 / वर्ष",
+    upmedsEn: "₹2,500 (Metro Standard) • ₹4.5k–₹5.5k (Wholesale)",
+    upmedsHi: "₹2,500 (मेट्रो स्टैंडर्ड) • ₹4.5k–₹5.5k (होलसेल)",
+  },
+  {
+    itemEn: "Metro Agency Custom Website Making & Admin Panel",
+    itemHi: "मेट्रो एजेंसी कस्टम वेबसाइट मेकिंग व एडमिन पैनल",
+    diyEn: "₹30,000 – ₹55,000+ (Metro Agency)",
+    diyHi: "₹30,000 – ₹55,000+ (मेट्रो एजेंसी)",
+    upmedsEn: "₹14,000 Metro Standard (Starter ₹5,000)",
+    upmedsHi: "₹14,000 मेट्रो स्टैंडर्ड (स्टार्टर ₹5,000 से)",
+  },
+  {
+    itemEn: "Excel Bulk Upload, Auto-SEO Pages & A4 QR Poster",
+    itemHi: "Excel बल्क अपलोड, ऑटो-SEO पेज व A4 QR पोस्टर",
+    diyEn: "₹8,000 – ₹15,000+ Extra Add-ons",
+    diyHi: "₹8,000 – ₹15,000+ अतिरिक्त चार्ज",
+    upmedsEn: "Included in Setup",
+    upmedsHi: "सेटअप में शामिल",
+  },
+  {
+    itemEn: "Total 1st Year Estimate (Metro Standard Pharmacy)",
+    itemHi: "पहले वर्ष का कुल अनुमानित खर्च (मेट्रो स्टैंडर्ड)",
+    diyEn: "~₹44,000 – ₹80,000+",
+    diyHi: "~₹44,000 – ₹80,000+",
+    upmedsEn: "₹16,500 (₹14,000 Setup + ₹2,500 Server)",
+    upmedsHi: "₹16,500 (₹14,000 सेटअप + ₹2,500 सर्वर)",
+    highlight: true,
+  },
+  {
+    itemEn: "2nd Year+ Renewal (Server + Domain + Metro SLA)",
+    itemHi: "दूसरे वर्ष से रिन्यूअल (सर्वर + डोमेन + मेट्रो SLA)",
+    diyEn: "₹12,000 – ₹22,000+ / yr",
+    diyHi: "₹12,000 – ₹22,000+ / वर्ष",
+    upmedsEn: "₹6,000/yr Standard • ₹8,000/yr Wholesale • ₹12,000+/yr Hospital",
+    upmedsHi: "₹6,000/वर्ष स्टैंडर्ड • ₹8,000/वर्ष होलसेल • ₹12,000+/वर्ष अस्पताल",
+  },
+];
+
 export const optionalAddOns = [
   {
     titleEn: "One-Time SEO Foundation Setup",
     titleHi: "वन-टाइम SEO फाउंडेशन सेटअप",
-    priceEn: "₹2,000 – ₹3,000 (Pharmacy) • Custom (Hospital)",
-    priceHi: "₹2,000 – ₹3,000 (फार्मेसी) • कस्टम (अस्पताल)",
+    priceEn: "₹2,000 – ₹3,000 (Standard) • ₹3,500 – ₹5,000 (Metro/Hospital)",
+    priceHi: "₹2,000 – ₹3,000 (स्टैंडर्ड) • ₹3,500 – ₹5,000 (मेट्रो/अस्पताल)",
     descEn: "Google Search Console indexing, Meta Tags, dynamic Sitemap, LocalBusiness Schema & Google Maps linking.",
     descHi: "Google Search Console इंडेक्सिंग, Meta Tags, डायनामिक Sitemap, LocalBusiness Schema व Google Maps लिंकिंग।",
   },
   {
     titleEn: "Annual SEO Maintenance (2nd Yr+)",
     titleHi: "वार्षिक SEO मेंटेनेंस (दूसरे वर्ष से)",
-    priceEn: "+₹500 / yr (Pharmacy & Wholesale) • +₹1,000 – ₹1,500 / yr (Hospital)",
-    priceHi: "+₹500 / वर्ष (फार्मेसी व होलसेल) • +₹1,000 – ₹1,500 / वर्ष (अस्पताल)",
+    priceEn: "+₹500/yr (Standard) • +₹1,000/yr (Metro Pharmacy) • +₹1,500–₹3,000/yr (Hospital)",
+    priceHi: "+₹500/वर्ष (स्टैंडर्ड) • +₹1,000/वर्ष (मेट्रो फार्मेसी) • +₹1,500–₹3,000/वर्ष (अस्पताल)",
     descEn: "Ongoing local ranking checks, new brand URL indexing, schema updates, and seasonal Google Business optimization.",
     descHi: "निरंतर लोकल रैंकिंग जांच, नए ब्रांड URL इंडेक्सिंग, स्कीमा अपडेट व Google Business ऑप्टिमाइजेशन।",
   },

@@ -12,19 +12,22 @@ export function Footer() {
   const { lang } = useAppContext();
   const t = copy[lang];
 
+  const upList = upCities.filter((c) => c.isUpCity);
+  const stateMetroList = upCities.filter((c) => !c.isUpCity);
+
   return (
     <>
       <footer className="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-3">
               <Link href="/" className="text-xl font-extrabold text-white">
                 upmeds<span className="text-brand-500">.in</span>
               </Link>
               <p className="mt-2 text-xs leading-relaxed">{t.footerAbout}</p>
             </div>
 
-            <div>
+            <div className="lg:col-span-2">
               <h4 className="text-white font-bold text-sm mb-3">{t.footerLinks}</h4>
               <ul className="space-y-2 text-xs">
                 <li>
@@ -43,8 +46,8 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#faq" className="hover:text-white transition">
-                    {t.navFaq}
+                  <Link href="/register" className="hover:text-white transition">
+                    {lang === "hi" ? "सबडोमेन रजिस्टर करें" : "Register Subdomain"}
                   </Link>
                 </li>
                 <li>
@@ -60,7 +63,7 @@ export function Footer() {
               </ul>
             </div>
 
-            <div>
+            <div className="lg:col-span-2">
               <h4 className="text-white font-bold text-sm mb-3">{t.footerOfficial}</h4>
               <ul className="space-y-2 text-xs">
                 {siteConfig.officialPortals.map((portal) => (
@@ -78,18 +81,36 @@ export function Footer() {
               </ul>
             </div>
 
-            <div>
-              <h4 className="text-white font-bold text-sm mb-3">{t.footerCities}</h4>
-              <div className="flex flex-wrap gap-1.5 text-[11px]">
-                {upCities.map((city) => (
-                  <Link
-                    key={city.slug}
-                    href={`/cities/${city.slug}`}
-                    className="bg-slate-900 hover:bg-brand-800 hover:text-white border border-slate-800 px-2.5 py-1 rounded-lg transition"
-                  >
-                    {lang === "hi" ? city.nameHi : city.name}
-                  </Link>
-                ))}
+            <div className="lg:col-span-5 space-y-4">
+              <div>
+                <h4 className="text-white font-bold text-sm mb-2">{t.footerCities}</h4>
+                <div className="flex flex-wrap gap-1.5 text-[11px]">
+                  {upList.map((city) => (
+                    <Link
+                      key={city.slug}
+                      href={`/cities/${city.slug}`}
+                      className="bg-slate-900 hover:bg-brand-800 hover:text-white border border-slate-800 px-2.5 py-1 rounded-lg transition"
+                    >
+                      {lang === "hi" ? city.nameHi : city.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h4 className="text-white font-bold text-sm mb-2">
+                  {lang === "hi" ? "मेट्रो व अन्य बड़े राज्य SEO पेज" : "Metro & Big State SEO Pages"}
+                </h4>
+                <div className="flex flex-wrap gap-1.5 text-[11px]">
+                  {stateMetroList.map((city) => (
+                    <Link
+                      key={city.slug}
+                      href={`/cities/${city.slug}`}
+                      className="bg-slate-900 hover:bg-brand-800 hover:text-white border border-slate-800 px-2.5 py-1 rounded-lg transition"
+                    >
+                      {lang === "hi" ? city.nameHi : city.name}
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
