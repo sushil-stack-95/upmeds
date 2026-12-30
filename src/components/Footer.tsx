@@ -1,0 +1,118 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { MessageCircle } from "lucide-react";
+import { useAppContext } from "@/components/LanguageProvider";
+import { copy } from "@/data/translations";
+import { siteConfig, getWhatsAppUrl } from "@/config/site";
+import { upCities } from "@/data/cities";
+
+export function Footer() {
+  const { lang } = useAppContext();
+  const t = copy[lang];
+
+  return (
+    <>
+      <footer className="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
+              <Link href="/" className="text-xl font-extrabold text-white">
+                upmeds<span className="text-brand-500">.in</span>
+              </Link>
+              <p className="mt-2 text-xs leading-relaxed">{t.footerAbout}</p>
+            </div>
+
+            <div>
+              <h4 className="text-white font-bold text-sm mb-3">{t.footerLinks}</h4>
+              <ul className="space-y-2 text-xs">
+                <li>
+                  <Link href="/up-fsda-medical-store-website-rule" className="hover:text-white transition">
+                    {lang === "hi" ? "UP FSDA नियम 3208 गाइड" : "UP FSDA Rule 3208 Guide"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/hospital-pharmacy-website" className="hover:text-white transition">
+                    {lang === "hi" ? "अस्पताल फार्मेसी वेबसाइट" : "Hospital Pharmacy Website"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/pricing" className="hover:text-white transition">
+                    {lang === "hi" ? "प्लान एवं रेट सूची" : "Plans & Pricing Sheet"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#faq" className="hover:text-white transition">
+                    {t.navFaq}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/marketing" className="hover:text-brand-500 transition">
+                    {lang === "hi" ? "मार्केटिंग टीम पोर्टल" : "Marketing Team Portal"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/super-admin" className="hover:text-brand-500 transition">
+                    {lang === "hi" ? "सुपर एडमिन" : "Super Admin"}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-bold text-sm mb-3">{t.footerOfficial}</h4>
+              <ul className="space-y-2 text-xs">
+                {siteConfig.officialPortals.map((portal) => (
+                  <li key={portal.url}>
+                    <a
+                      href={portal.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-brand-500 transition"
+                    >
+                      {lang === "hi" ? portal.labelHi : portal.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-bold text-sm mb-3">{t.footerCities}</h4>
+              <div className="flex flex-wrap gap-1.5 text-[11px]">
+                {upCities.map((city) => (
+                  <Link
+                    key={city.slug}
+                    href={`/cities/${city.slug}`}
+                    className="bg-slate-900 hover:bg-brand-800 hover:text-white border border-slate-800 px-2.5 py-1 rounded-lg transition"
+                  >
+                    {lang === "hi" ? city.nameHi : city.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span>
+              © 2026 upmeds.in — {t.footerRights}
+            </span>
+            <span>{t.footerNote}</span>
+          </div>
+        </div>
+      </footer>
+
+      <a
+        href={getWhatsAppUrl("Hi, I want to know more about upmeds.in pharmacy website")}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-3 rounded-full shadow-xl transition hover:scale-105"
+      >
+        <MessageCircle className="w-5 h-5" aria-hidden="true" />
+        <span className="hidden sm:inline text-sm">WhatsApp</span>
+      </a>
+    </>
+  );
+}

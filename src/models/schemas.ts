@@ -1,0 +1,218 @@
+import mongoose, { Schema } from "mongoose";
+
+const DoctorSubSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    name: { type: String, required: true },
+    degree: { type: String, required: true },
+    department: { type: String, default: "General OPD" },
+    opdTiming: { type: String, default: "" },
+    fees: { type: String, default: "" },
+    isActive: { type: Boolean, default: true },
+    homeAddress: { type: String, default: "" },
+    contactNumber: { type: String, default: "" },
+    emergencyContact: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
+const BrandSubSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    brandName: { type: String, required: true },
+    medicineName: { type: String, required: true },
+    genericSalt: { type: String, default: "" },
+    manufacturer: { type: String, default: "" },
+    category: { type: String, default: "General" },
+    ptr: { type: Number, default: 0 },
+    ptc: { type: Number, default: 0 },
+    inStock: { type: Boolean, default: true },
+    isVisiblePublic: { type: Boolean, default: true },
+    updatedAt: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
+const NewArrivalSubSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    brandName: { type: String, required: true },
+    productName: { type: String, required: true },
+    genericSalt: { type: String, default: "" },
+    manufacturer: { type: String, default: "" },
+    slug: { type: String, required: true },
+    seoTitle: { type: String, default: "" },
+    inStock: { type: Boolean, default: true },
+    highlightUntil: { type: String, default: "" },
+    createdAt: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
+const InquirySubSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    visitorName: { type: String, required: true },
+    visitorPhone: { type: String, required: true },
+    visitorEmail: { type: String, default: "" },
+    message: { type: String, required: true },
+    createdAt: { type: String, required: true },
+  },
+  { _id: false }
+);
+
+const StoreSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    subdomain: { type: String, required: true, unique: true, index: true },
+    customDomain: { type: String, index: true, sparse: true },
+    storeName: { type: String, required: true },
+    city: { type: String, required: true, index: true },
+    drugLicenseNo: { type: String, required: true },
+    licenseHolderName: { type: String, default: "" },
+    contactEmail: { type: String, default: "" },
+    contactPhone: { type: String, default: "" },
+    whatsappNumber: { type: String, default: "" },
+    owner: {
+      name: String,
+      designation: String,
+      photoLabel: String,
+    },
+    pharmacist: {
+      name: String,
+      regNo: String,
+      qualification: String,
+    },
+    location: {
+      address: String,
+      googleMapUrl: String,
+    },
+    gallery: [{ id: String, title: String, caption: String }],
+    latestStock: {
+      fileName: String,
+      updatedAt: String,
+      totalItems: Number,
+    },
+    theme: {
+      template: String,
+      primaryColor: String,
+      accentColor: String,
+      surfaceMode: String,
+      tagline: String,
+    },
+    billing: {
+      planType: String,
+      oneTimeSetup: String,
+      firstYearServerDomain: String,
+      renewalAmount: String,
+      seoMaintenanceAnnual: String,
+      seoEnabled: Boolean,
+      status: String,
+      expiresAt: String,
+    },
+    referral: {
+      marketingMemberId: String,
+      marketingMemberName: String,
+      marketingMemberPhone: String,
+      referralCode: String,
+      matchedVisitId: String,
+      linkedAt: String,
+    },
+    brands: [BrandSubSchema],
+    newArrivals: [NewArrivalSubSchema],
+    doctors: [DoctorSubSchema],
+    inquiries: [InquirySubSchema],
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String, required: true },
+  },
+  { collection: "stores" }
+);
+
+const PaymentSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    storeId: { type: String, required: true, index: true },
+    subdomain: { type: String, required: true, index: true },
+    storeName: { type: String, required: true },
+    planType: { type: String, required: true },
+    paymentType: { type: String, required: true },
+    serviceLabel: { type: String, required: true },
+    amount: { type: Number, required: true },
+    paymentMode: { type: String, required: true },
+    transactionRef: { type: String, default: "" },
+    paymentDate: { type: String, required: true },
+    validFrom: { type: String, default: "" },
+    validUntil: { type: String, default: "" },
+    status: { type: String, default: "PAID" },
+    notes: { type: String, default: "" },
+    createdAt: { type: String, required: true },
+  },
+  { collection: "payments" }
+);
+
+const MarketingMemberSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true, index: true },
+    phone: { type: String, required: true, index: true },
+    referralCode: { type: String, required: true, unique: true, index: true },
+    passwordHash: { type: String, required: true },
+    status: { type: String, default: "ACTIVE" },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String, required: true },
+  },
+  { collection: "marketing_members" }
+);
+
+const MarketingVisitSchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    marketingMemberId: { type: String, required: true, index: true },
+    marketingMemberName: { type: String, required: true },
+    marketingMemberPhone: { type: String, required: true },
+    marketingMemberEmail: { type: String, required: true },
+    visitDate: { type: String, required: true, index: true },
+    customerName: { type: String, required: true },
+    customerPhone: { type: String, required: true, index: true },
+    customerEmail: { type: String, default: "" },
+    shopName: { type: String, required: true },
+    shopAddress: { type: String, required: true },
+    shopPhotoUrl: { type: String, default: "" },
+    notes: { type: String, default: "" },
+    followUpStatus: { type: String, default: "NEW" },
+    convertedSubdomain: { type: String, default: "" },
+    convertedStoreName: { type: String, default: "" },
+    createdAt: { type: String, required: true },
+  },
+  { collection: "marketing_visits" }
+);
+
+const LeadInquirySchema = new Schema(
+  {
+    id: { type: String, required: true, unique: true },
+    name: { type: String, required: true },
+    storeName: { type: String, required: true },
+    mobile: { type: String, required: true },
+    businessType: { type: String, required: true },
+    includeSeo: { type: Boolean, default: false },
+    message: { type: String, default: "" },
+    lang: { type: String, default: "en" },
+    createdAt: { type: String, required: true },
+  },
+  { collection: "lead_inquiries" }
+);
+
+export const StoreModel =
+  mongoose.models.Store || mongoose.model("Store", StoreSchema);
+export const PaymentModel =
+  mongoose.models.Payment || mongoose.model("Payment", PaymentSchema);
+export const MarketingMemberModel =
+  mongoose.models.MarketingMember ||
+  mongoose.model("MarketingMember", MarketingMemberSchema);
+export const MarketingVisitModel =
+  mongoose.models.MarketingVisit ||
+  mongoose.model("MarketingVisit", MarketingVisitSchema);
+export const LeadInquiryModel =
+  mongoose.models.LeadInquiry ||
+  mongoose.model("LeadInquiry", LeadInquirySchema);

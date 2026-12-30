@@ -1,0 +1,731 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import type {
+  PlanType,
+  PublicTenantStore,
+  TenantStore,
+  ThemeTemplate,
+} from "@/types/tenant";
+import { PLAN_DEFAULTS } from "@/config/themes";
+import { connectMongo } from "@/lib/mongodb";
+import { StoreModel } from "@/models/schemas";
+import { resolveAndMarkMarketingReferral } from "@/lib/marketingStore";
+
+export { PLAN_DEFAULTS, THEME_PRESETS } from "@/config/themes";
+
+const SEED_STORES: TenantStore[] = [
+  {
+    id: "store_sharmamedical",
+    subdomain: "sharmamedical",
+    storeName: "Sharma Medical & Surgical Store",
+    city: "Lucknow",
+    drugLicenseNo: "UP-LKO-20B-123456 / 21B-123457",
+    licenseHolderName: "Ramesh Kumar Sharma",
+    contactEmail: "sharmamedical.lko@example.com",
+    contactPhone: "+91 98390 11223",
+    whatsappNumber: "919839011223",
+    owner: {
+      name: "Ramesh Kumar Sharma",
+      designation: "Proprietor & License Holder",
+      photoLabel: "Store Proprietor",
+    },
+    pharmacist: {
+      name: "Ankit Verma",
+      regNo: "UPPC-784512",
+      qualification: "B.Pharm (Registered Pharmacist)",
+    },
+    location: {
+      address: "Shop 14, Medicine Market, Aminabad, Lucknow, Uttar Pradesh 226018",
+      googleMapUrl: "https://maps.google.com/?q=Aminabad+Lucknow+Uttar+Pradesh",
+    },
+    gallery: [
+      { id: "g1", title: "Billing & Dispensing Counter", caption: "QR Code displayed at front billing desk" },
+      { id: "g2", title: "Cold-Chain Insulin Fridge (2°C–8°C)", caption: "Digital temperature log monitored daily" },
+      { id: "g3", title: "Organized Schedule H1 & General Racks", caption: "Batch & expiry FIFO arrangement" },
+    ],
+    latestStock: {
+      fileName: "sharma-weekly-stock-dec-2026.xlsx",
+      updatedAt: "2026-12-29",
+      totalItems: 420,
+    },
+    theme: {
+      template: "retail-modern",
+      primaryColor: "#0f766e",
+      accentColor: "#059669",
+      surfaceMode: "light",
+      tagline: "100% Genuine Medicines • Cold-Chain & Surgical Care in Aminabad, Lucknow",
+    },
+    billing: {
+      planType: "STANDARD_RETAIL",
+      oneTimeSetup: "₹10,000",
+      firstYearServerDomain: "₹1,500 (Subdomain + Server)",
+      renewalAmount: "₹4,500 / yr",
+      seoMaintenanceAnnual: "+₹500 / yr",
+      seoEnabled: true,
+      status: "ACTIVE",
+      expiresAt: "2027-12-30",
+    },
+    referral: {
+      marketingMemberId: "mkt_demo_rahul",
+      marketingMemberName: "Rahul Srivastava",
+      marketingMemberPhone: "9839044556",
+      referralCode: "REF-RAHUL-01",
+      matchedVisitId: "vis_demo_2",
+      linkedAt: "2026-12-01T10:00:00.000Z",
+    },
+    brands: [
+      {
+        id: "b1",
+        brandName: "Augmentin 625 Duo",
+        medicineName: "Augmentin 625 Duo Tablet (10s)",
+        genericSalt: "Amoxycillin 500mg + Clavulanic Acid 125mg",
+        manufacturer: "GSK",
+        category: "Antibiotic",
+        ptr: 162.5,
+        ptc: 204.0,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+      {
+        id: "b2",
+        brandName: "Telma 40",
+        medicineName: "Telma 40 Tablet (15s)",
+        genericSalt: "Telmisartan 40mg",
+        manufacturer: "Glenmark",
+        category: "Cardiac Care",
+        ptr: 148.0,
+        ptc: 185.0,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+      {
+        id: "b3",
+        brandName: "Lantus SoloStar",
+        medicineName: "Lantus SoloStar 100IU/ml Pen",
+        genericSalt: "Insulin Glargine",
+        manufacturer: "Sanofi",
+        category: "Cold Chain (2°C–8°C)",
+        ptr: 545.0,
+        ptc: 642.0,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+    ],
+    newArrivals: [
+      {
+        id: "na1",
+        brandName: "Dolo 650",
+        productName: "Dolo 650mg Strip (15 Tablets)",
+        genericSalt: "Paracetamol IP 650mg",
+        manufacturer: "Micro Labs",
+        slug: "dolo-650-strip",
+        seoTitle: "Dolo 650 Tablet Available at Sharma Medical Store Lucknow",
+        inStock: true,
+        highlightUntil: "2027-01-30",
+        createdAt: "2026-12-28",
+      },
+      {
+        id: "na2",
+        brandName: "Volini Duo Gel",
+        productName: "Volini Duo Pain Relief Gel 75g",
+        genericSalt: "Diclofenac Diethylamine + Methyl Salicylate",
+        manufacturer: "Sun Pharma",
+        slug: "volini-duo-gel",
+        seoTitle: "Volini Duo Gel Available at Sharma Medical Store Lucknow",
+        inStock: true,
+        highlightUntil: "2027-01-30",
+        createdAt: "2026-12-27",
+      },
+    ],
+    doctors: [],
+    inquiries: [
+      {
+        id: "inq1",
+        visitorName: "Sandeep Tiwari",
+        visitorPhone: "9839100001",
+        visitorEmail: "sandeep@example.com",
+        message: "Do you have Lantus SoloStar pen available right now?",
+        createdAt: "2026-12-29T09:15:00.000Z",
+      },
+    ],
+    createdAt: "2026-12-01T10:00:00.000Z",
+    updatedAt: "2026-12-29T10:00:00.000Z",
+  },
+  {
+    id: "store_vermaclinic",
+    subdomain: "vermaclinic",
+    storeName: "Verma Jan Seva Medical Store",
+    city: "Prayagraj",
+    drugLicenseNo: "UP-PRJ-20-445210 / 21-445211",
+    licenseHolderName: "Dinesh Verma",
+    contactEmail: "vermaclinic.prj@example.com",
+    contactPhone: "+91 94152 22334",
+    whatsappNumber: "919415222334",
+    owner: {
+      name: "Dinesh Verma",
+      designation: "Proprietor",
+      photoLabel: "Owner Verified",
+    },
+    pharmacist: {
+      name: "Priya Mishra",
+      regNo: "UPPC-662190",
+      qualification: "D.Pharm (Registered Pharmacist)",
+    },
+    location: {
+      address: "Katra Crossing, Near University Road, Prayagraj, UP 211002",
+      googleMapUrl: "https://maps.google.com/?q=Katra+Prayagraj+Uttar+Pradesh",
+    },
+    gallery: [
+      { id: "vg1", title: "Store Front & License Board", caption: "Visible UP FSDA Drug License display" },
+    ],
+    latestStock: {
+      fileName: "verma-weekly-stock.csv",
+      updatedAt: "2026-12-28",
+      totalItems: 185,
+    },
+    theme: {
+      template: "retail-classic",
+      primaryColor: "#1d4ed8",
+      accentColor: "#0284c7",
+      surfaceMode: "clinical",
+      tagline: "Trusted Neighborhood Pharmacy in Katra, Prayagraj",
+    },
+    billing: {
+      planType: "SMALL_RETAIL",
+      oneTimeSetup: "₹3,500 – ₹4,000",
+      firstYearServerDomain: "₹1,500 (Subdomain + Server)",
+      renewalAmount: "₹3,000 / yr",
+      seoMaintenanceAnnual: "+₹500 / yr",
+      seoEnabled: false,
+      status: "ACTIVE",
+      expiresAt: "2027-12-30",
+    },
+    brands: [
+      {
+        id: "vb1",
+        brandName: "Pan-D",
+        medicineName: "Pan-D Capsule (15s)",
+        genericSalt: "Pantoprazole 40mg + Domperidone 30mg",
+        manufacturer: "Alkem",
+        category: "Gastro",
+        ptr: 158.0,
+        ptc: 199.0,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-28",
+      },
+      {
+        id: "vb2",
+        brandName: "Azithral 500",
+        medicineName: "Azithral 500 Tablet (5s)",
+        genericSalt: "Azithromycin 500mg",
+        manufacturer: "Alembic",
+        category: "Antibiotic",
+        ptr: 96.0,
+        ptc: 119.5,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-28",
+      },
+    ],
+    newArrivals: [],
+    doctors: [],
+    inquiries: [],
+    createdAt: "2026-12-05T10:00:00.000Z",
+    updatedAt: "2026-12-28T10:00:00.000Z",
+  },
+  {
+    id: "store_birhanadistributors",
+    subdomain: "birhanadistributors",
+    storeName: "Birhana Pharma Distributors Pvt. Ltd.",
+    city: "Kanpur",
+    drugLicenseNo: "UP-KNP-20B-900120 / 21B-900121",
+    licenseHolderName: "Rajesh Agrawal",
+    contactEmail: "orders@birhanadistributors.example.com",
+    contactPhone: "+91 98380 55443",
+    whatsappNumber: "919838055443",
+    owner: {
+      name: "Rajesh Agrawal",
+      designation: "Managing Director",
+      photoLabel: "Authorized Stockist",
+    },
+    pharmacist: {
+      name: "Mohit Bajpai",
+      regNo: "UPPC-519044",
+      qualification: "B.Pharm • Wholesale Competent Person",
+    },
+    location: {
+      address: "Plot 22, Birhana Road Wholesale Medicine Market, Kanpur, UP 208001",
+      googleMapUrl: "https://maps.google.com/?q=Birhana+Road+Kanpur+Uttar+Pradesh",
+    },
+    gallery: [
+      { id: "wg1", title: "AC Wholesale Godown", caption: "3-month stock batch traceability" },
+      { id: "wg2", title: "B2B Dispatch Desk", caption: "Same-day supply across Kanpur & nearby districts" },
+    ],
+    latestStock: {
+      fileName: "birhana-wholesale-master-sku.xlsx",
+      updatedAt: "2026-12-29",
+      totalItems: 2400,
+    },
+    theme: {
+      template: "wholesale-b2b",
+      primaryColor: "#b45309",
+      accentColor: "#0f766e",
+      surfaceMode: "warm",
+      tagline: "Authorized Wholesale Stockist • Bulk B2B Supply & 3-Month Stock History",
+    },
+    billing: {
+      planType: "WHOLESALE_AGENCY",
+      oneTimeSetup: "₹15,000",
+      firstYearServerDomain: "₹3,000 – ₹4,000 (Domain + Server)",
+      renewalAmount: "₹6,000 / yr",
+      seoMaintenanceAnnual: "+₹500 / yr",
+      seoEnabled: true,
+      status: "ACTIVE",
+      expiresAt: "2027-12-30",
+    },
+    brands: [
+      {
+        id: "wb1",
+        brandName: "Monocef 1g Inj",
+        medicineName: "Monocef 1g Injection Vial",
+        genericSalt: "Ceftriaxone 1000mg",
+        manufacturer: "Aristo",
+        category: "Injectable (Wholesale Box)",
+        ptr: 48.2,
+        ptc: 67.5,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+      {
+        id: "wb2",
+        brandName: "Glycomet-GP 2",
+        medicineName: "Glycomet-GP 2 Tablet (15s)",
+        genericSalt: "Glimepiride 2mg + Metformin 500mg SR",
+        manufacturer: "USV",
+        category: "Diabetic",
+        ptr: 132.0,
+        ptc: 165.0,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+    ],
+    newArrivals: [
+      {
+        id: "wna1",
+        brandName: "Telmikind-H",
+        productName: "Telmikind-H Wholesale Pack (10x10)",
+        genericSalt: "Telmisartan 40mg + Hydrochlorothiazide 12.5mg",
+        manufacturer: "Mankind Pharma",
+        slug: "telmikind-h-wholesale",
+        seoTitle: "Telmikind-H Wholesale Stockist in Birhana Road Kanpur",
+        inStock: true,
+        highlightUntil: "2027-01-30",
+        createdAt: "2026-12-29",
+      },
+    ],
+    doctors: [],
+    inquiries: [],
+    createdAt: "2026-12-10T10:00:00.000Z",
+    updatedAt: "2026-12-29T10:00:00.000Z",
+  },
+  {
+    id: "store_jeevandhara",
+    subdomain: "jeevandhara",
+    storeName: "Jeevan Dhara Multi-Specialty Hospital & Pharmacy",
+    city: "Varanasi",
+    drugLicenseNo: "UP-VNS-20B-771001 / 21B-771002",
+    licenseHolderName: "Dr. Arvind Mishra (Medical Director)",
+    contactEmail: "pharmacy@jeevandharahospital.example.com",
+    contactPhone: "+91 99180 77889",
+    whatsappNumber: "919918077889",
+    owner: {
+      name: "Dr. Arvind Mishra",
+      designation: "Managing Director & Chief Physician",
+      photoLabel: "Hospital Director",
+    },
+    pharmacist: {
+      name: "Shashank Pandey",
+      regNo: "UPPC-889120",
+      qualification: "M.Pharm • Chief IPD/OPD Pharmacist",
+    },
+    location: {
+      address: "BHU Lanka Road, Near Trauma Centre Gate, Varanasi, UP 221005",
+      googleMapUrl: "https://maps.google.com/?q=Lanka+BHU+Varanasi+Uttar+Pradesh",
+    },
+    gallery: [
+      { id: "hg1", title: "24x7 IPD & Emergency Pharmacy Counter", caption: "PTR & PTC transparency table verified" },
+      { id: "hg2", title: "OPD Consultation Wing", caption: "Multi-specialty OPD & ICU care" },
+    ],
+    latestStock: {
+      fileName: "jeevandhara-hospital-ptr-ptc.xlsx",
+      updatedAt: "2026-12-29",
+      totalItems: 890,
+    },
+    theme: {
+      template: "hospital-care",
+      primaryColor: "#881337",
+      accentColor: "#0d9488",
+      surfaceMode: "clinical",
+      tagline: "24x7 IPD/OPD Hospital Pharmacy • Transparent PTR/PTC & Specialist OPD Directory",
+    },
+    billing: {
+      planType: "HOSPITAL_PHARMACY",
+      oneTimeSetup: "₹20,000 + ₹7,000",
+      firstYearServerDomain: "Depends on backend & data",
+      renewalAmount: "₹8,000+ / yr (Domain, Server & Service)",
+      seoMaintenanceAnnual: "+₹1,000 – ₹1,500 / yr",
+      seoEnabled: true,
+      status: "ACTIVE",
+      expiresAt: "2027-12-30",
+    },
+    brands: [
+      {
+        id: "hb1",
+        brandName: "Monocef 1g IV",
+        medicineName: "Monocef 1g Injection Vial",
+        genericSalt: "Ceftriaxone 1000mg",
+        manufacturer: "Aristo",
+        category: "IPD Critical Care",
+        ptr: 48.2,
+        ptc: 67.5,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+      {
+        id: "hb2",
+        brandName: "Pantocid IV",
+        medicineName: "Pantocid IV 40mg Vial",
+        genericSalt: "Pantoprazole 40mg",
+        manufacturer: "Sun Pharma",
+        category: "IPD Gastro",
+        ptr: 38.4,
+        ptc: 54.0,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+      {
+        id: "hb3",
+        brandName: "Meronem 1g",
+        medicineName: "Meronem 1g IV Injection",
+        genericSalt: "Meropenem 1000mg",
+        manufacturer: "Pfizer",
+        category: "ICU Antibiotic",
+        ptr: 1490.0,
+        ptc: 1850.0,
+        inStock: true,
+        isVisiblePublic: true,
+        updatedAt: "2026-12-29",
+      },
+    ],
+    newArrivals: [
+      {
+        id: "hna1",
+        brandName: "Enoxarin 40",
+        productName: "Enoxarin 40mg Pre-filled Syringe",
+        genericSalt: "Enoxaparin Sodium 40mg",
+        manufacturer: "Abbott",
+        slug: "enoxarin-40-syringe",
+        seoTitle: "Enoxarin 40mg Available at Jeevan Dhara Hospital Pharmacy Varanasi",
+        inStock: true,
+        highlightUntil: "2027-01-30",
+        createdAt: "2026-12-29",
+      },
+    ],
+    doctors: [
+      {
+        id: "d1",
+        name: "Dr. Arvind Mishra",
+        degree: "MBBS, MD (General Medicine)",
+        department: "Internal Medicine",
+        opdTiming: "Mon–Sat • 10:00 AM – 2:00 PM",
+        fees: "₹500",
+        isActive: true,
+        homeAddress: "PRIVATE: B-42 Ravindrapuri Colony, Varanasi",
+        contactNumber: "PRIVATE: +91 99180 11111",
+        emergencyContact: "PRIVATE: +91 99180 22222",
+      },
+      {
+        id: "d2",
+        name: "Dr. Neha Gupta",
+        degree: "MBBS, MS (Obs & Gynae)",
+        department: "Obstetrics & Gynaecology",
+        opdTiming: "Mon–Sat • 4:00 PM – 7:00 PM",
+        fees: "₹600",
+        isActive: true,
+        homeAddress: "PRIVATE: Lane 8, Mahmoorganj, Varanasi",
+        contactNumber: "PRIVATE: +91 99180 33333",
+        emergencyContact: "PRIVATE: +91 99180 44444",
+      },
+    ],
+    inquiries: [],
+    createdAt: "2026-12-12T10:00:00.000Z",
+    updatedAt: "2026-12-29T10:00:00.000Z",
+  },
+];
+
+const DATA_FILE = path.join(process.cwd(), "data", "tenants.json");
+let memoryStores: TenantStore[] | null = null;
+
+async function readStoresFile(): Promise<TenantStore[]> {
+  if (memoryStores) return memoryStores;
+
+  try {
+    const raw = await fs.readFile(DATA_FILE, "utf8");
+    const parsed = JSON.parse(raw) as TenantStore[];
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      memoryStores = parsed;
+      return memoryStores;
+    }
+  } catch {
+    // Seed initial file below
+  }
+
+  memoryStores = structuredClone(SEED_STORES);
+  await writeStoresFile(memoryStores);
+  return memoryStores;
+}
+
+async function writeStoresFile(stores: TenantStore[]): Promise<void> {
+  memoryStores = stores;
+  try {
+    await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
+    await fs.writeFile(DATA_FILE, JSON.stringify(stores, null, 2), "utf8");
+  } catch {
+    // Read-only filesystem fallback keeps in-memory store working
+  }
+}
+
+async function ensureMongoSeeded(): Promise<void> {
+  const count = await StoreModel.countDocuments();
+  if (count === 0) {
+    await StoreModel.insertMany(SEED_STORES);
+  }
+}
+
+export async function listAllStores(): Promise<TenantStore[]> {
+  if (await connectMongo()) {
+    await ensureMongoSeeded();
+    return StoreModel.find().sort({ createdAt: -1 }).lean<TenantStore[]>();
+  }
+  return readStoresFile();
+}
+
+export async function getStoreBySubdomainOrDomain(
+  tenantKey: string
+): Promise<TenantStore | undefined> {
+  const normalized = tenantKey.trim().toLowerCase().replace(/^www\./, "");
+  if (await connectMongo()) {
+    await ensureMongoSeeded();
+    const all = await StoreModel.find().lean<TenantStore[]>();
+    return all.find(
+      (s) =>
+        s.subdomain.toLowerCase() === normalized ||
+        (s.customDomain &&
+          s.customDomain.toLowerCase().replace(/^www\./, "") === normalized)
+    );
+  }
+
+  const stores = await readStoresFile();
+  return stores.find(
+    (s) =>
+      s.subdomain.toLowerCase() === normalized ||
+      (s.customDomain &&
+        s.customDomain.toLowerCase().replace(/^www\./, "") === normalized)
+  );
+}
+
+/**
+ * Strips private Doctor fields (homeAddress, contactNumber, emergencyContact)
+ * and private inquiries before returning store data to public routes.
+ */
+export function toPublicTenantStore(store: TenantStore): PublicTenantStore {
+  const { inquiries: _inquiries, doctors, ...rest } = store;
+  void _inquiries;
+  return {
+    ...rest,
+    doctors: doctors
+      .filter((d) => d.isActive)
+      .map(({ homeAddress: _h, contactNumber: _c, emergencyContact: _e, ...pub }) => {
+        void _h;
+        void _c;
+        void _e;
+        return pub;
+      }),
+  };
+}
+
+export async function createTenantStore(input: {
+  subdomain: string;
+  customDomain?: string;
+  storeName: string;
+  city: string;
+  drugLicenseNo: string;
+  licenseHolderName: string;
+  contactEmail: string;
+  contactPhone: string;
+  planType: PlanType;
+  template: ThemeTemplate;
+  primaryColor: string;
+  accentColor: string;
+  surfaceMode: "light" | "warm" | "clinical";
+  tagline: string;
+  seoEnabled: boolean;
+  ownerName: string;
+  pharmacistName: string;
+  pharmacistRegNo: string;
+  address: string;
+  referralCode?: string;
+  referralMemberId?: string;
+}): Promise<TenantStore> {
+  const stores = await listAllStores();
+  const cleanSub = input.subdomain
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "");
+
+  if (!cleanSub || cleanSub.length < 3) {
+    throw new Error("Subdomain must be at least 3 alphanumeric characters.");
+  }
+
+  if (["www", "admin", "api", "mail", "ftp"].includes(cleanSub)) {
+    throw new Error("This subdomain is reserved.");
+  }
+
+  if (stores.some((s) => s.subdomain.toLowerCase() === cleanSub)) {
+    throw new Error(`Subdomain "${cleanSub}.upmeds.in" already exists.`);
+  }
+
+  const defaults = PLAN_DEFAULTS[input.planType];
+  const now = new Date();
+  const nextYear = new Date(now);
+  nextYear.setFullYear(nextYear.getFullYear() + 1);
+
+  const { referral } = await resolveAndMarkMarketingReferral({
+    referralCode: input.referralCode,
+    memberId: input.referralMemberId,
+    customerPhone: input.contactPhone,
+    convertedSubdomain: cleanSub,
+    convertedStoreName: input.storeName.trim(),
+    applyConversion: true,
+  });
+
+  const created: TenantStore = {
+    id: `store_${cleanSub}_${Date.now()}`,
+    subdomain: cleanSub,
+    customDomain: input.customDomain?.trim().toLowerCase() || undefined,
+    storeName: input.storeName.trim(),
+    city: input.city.trim(),
+    drugLicenseNo: input.drugLicenseNo.trim(),
+    licenseHolderName: input.licenseHolderName.trim(),
+    contactEmail: input.contactEmail.trim(),
+    contactPhone: input.contactPhone.trim(),
+    whatsappNumber: input.contactPhone.replace(/[^\d]/g, ""),
+    owner: {
+      name: input.ownerName.trim() || input.licenseHolderName.trim(),
+      designation: "Proprietor & License Holder",
+      photoLabel: "Owner Verified",
+    },
+    pharmacist: {
+      name: input.pharmacistName.trim() || "Registered Pharmacist",
+      regNo: input.pharmacistRegNo.trim() || "UPPC-PENDING",
+      qualification: "Registered Pharmacist",
+    },
+    location: {
+      address: input.address.trim() || `${input.city.trim()}, Uttar Pradesh`,
+      googleMapUrl: `https://maps.google.com/?q=${encodeURIComponent(
+        `${input.storeName} ${input.city} Uttar Pradesh`
+      )}`,
+    },
+    gallery: [
+      {
+        id: `gal_${Date.now()}`,
+        title: "Main Dispensing Counter",
+        caption: "UP FSDA QR Code & Drug License display",
+      },
+    ],
+    latestStock: {
+      fileName: `${cleanSub}-initial-stock.xlsx`,
+      updatedAt: now.toISOString().slice(0, 10),
+      totalItems: 0,
+    },
+    theme: {
+      template: input.template || defaults.template,
+      primaryColor: input.primaryColor || defaults.primaryColor,
+      accentColor: input.accentColor || defaults.accentColor,
+      surfaceMode: input.surfaceMode || "light",
+      tagline:
+        input.tagline.trim() ||
+        `UP FSDA Compliant Pharmacy in ${input.city.trim()}`,
+    },
+    billing: {
+      planType: input.planType,
+      oneTimeSetup: defaults.oneTimeSetup,
+      firstYearServerDomain: defaults.firstYearServerDomain,
+      renewalAmount: defaults.renewalAmount,
+      seoMaintenanceAnnual: defaults.seoMaintenanceAnnual,
+      seoEnabled: input.seoEnabled,
+      status: "ACTIVE",
+      expiresAt: nextYear.toISOString().slice(0, 10),
+    },
+    referral,
+    brands: [],
+    newArrivals: [],
+    doctors: [],
+    inquiries: [],
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+  };
+
+  if (await connectMongo()) {
+    await StoreModel.create(created);
+    return created;
+  }
+
+  await writeStoresFile([created, ...stores]);
+  return created;
+}
+
+export async function updateTenantStore(
+  subdomain: string,
+  updater: (store: TenantStore) => TenantStore
+): Promise<TenantStore> {
+  if (await connectMongo()) {
+    await ensureMongoSeeded();
+    const existing = await StoreModel.findOne({
+      subdomain: subdomain.toLowerCase(),
+    }).lean<TenantStore | null>();
+    if (!existing) {
+      throw new Error(`Store "${subdomain}" not found.`);
+    }
+    const updated = updater({
+      ...existing,
+      updatedAt: new Date().toISOString(),
+    });
+    await StoreModel.updateOne({ id: existing.id }, { $set: updated });
+    return updated;
+  }
+
+  const stores = await readStoresFile();
+  const idx = stores.findIndex(
+    (s) => s.subdomain.toLowerCase() === subdomain.toLowerCase()
+  );
+  if (idx === -1) {
+    throw new Error(`Store "${subdomain}" not found.`);
+  }
+  const updated = updater({
+    ...stores[idx],
+    updatedAt: new Date().toISOString(),
+  });
+  const next = [...stores];
+  next[idx] = updated;
+  await writeStoresFile(next);
+  return updated;
+}

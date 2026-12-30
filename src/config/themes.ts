@@ -1,0 +1,71 @@
+import type { PlanType, ThemeTemplate } from "@/types/tenant";
+
+export const PLAN_DEFAULTS: Record<
+  PlanType,
+  {
+    label: string;
+    template: ThemeTemplate;
+    oneTimeSetup: string;
+    firstYearServerDomain: string;
+    renewalAmount: string;
+    seoMaintenanceAnnual: string;
+    primaryColor: string;
+    accentColor: string;
+  }
+> = {
+  SMALL_RETAIL: {
+    label: "Small Retail Store",
+    template: "retail-classic",
+    oneTimeSetup: "₹3,500 – ₹4,000",
+    firstYearServerDomain: "₹1,500 (Subdomain + Server)",
+    renewalAmount: "₹3,000 / yr",
+    seoMaintenanceAnnual: "+₹500 / yr",
+    primaryColor: "#1d4ed8",
+    accentColor: "#0284c7",
+  },
+  STANDARD_RETAIL: {
+    label: "Standard Retail Pharmacy",
+    template: "retail-modern",
+    oneTimeSetup: "₹10,000",
+    firstYearServerDomain: "₹1,500 (Subdomain + Server)",
+    renewalAmount: "₹4,500 / yr",
+    seoMaintenanceAnnual: "+₹500 / yr",
+    primaryColor: "#0f766e",
+    accentColor: "#059669",
+  },
+  WHOLESALE_AGENCY: {
+    label: "Wholesale Agency / Distributor",
+    template: "wholesale-b2b",
+    oneTimeSetup: "₹15,000",
+    firstYearServerDomain: "₹3,000 – ₹4,000 (Domain + Server)",
+    renewalAmount: "₹6,000 / yr",
+    seoMaintenanceAnnual: "+₹500 / yr",
+    primaryColor: "#b45309",
+    accentColor: "#0f766e",
+  },
+  HOSPITAL_PHARMACY: {
+    label: "Hospital Pharmacy",
+    template: "hospital-care",
+    oneTimeSetup: "₹20,000 + ₹7,000",
+    firstYearServerDomain: "Depends on backend & data",
+    renewalAmount: "₹8,000+ / yr (Domain, Server & Service)",
+    seoMaintenanceAnnual: "+₹1,000 – ₹1,500 / yr",
+    primaryColor: "#881337",
+    accentColor: "#0d9488",
+  },
+};
+
+export const THEME_PRESETS: {
+  id: string;
+  name: string;
+  primaryColor: string;
+  accentColor: string;
+  surfaceMode: "light" | "warm" | "clinical";
+}[] = [
+  { id: "teal", name: "Pharmacy Teal", primaryColor: "#0f766e", accentColor: "#059669", surfaceMode: "light" },
+  { id: "blue", name: "Medical Blue", primaryColor: "#1d4ed8", accentColor: "#0284c7", surfaceMode: "clinical" },
+  { id: "amber", name: "Wholesale Amber", primaryColor: "#b45309", accentColor: "#0f766e", surfaceMode: "warm" },
+  { id: "crimson", name: "Hospital Rose", primaryColor: "#881337", accentColor: "#0d9488", surfaceMode: "clinical" },
+  { id: "emerald", name: "Care Emerald", primaryColor: "#047857", accentColor: "#0d9488", surfaceMode: "light" },
+  { id: "indigo", name: "Metro Indigo", primaryColor: "#3730a3", accentColor: "#0891b2", surfaceMode: "light" },
+];
