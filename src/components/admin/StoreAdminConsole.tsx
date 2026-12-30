@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Download,
@@ -9,6 +10,7 @@ import {
   Inbox,
   IndianRupee,
   Lock,
+  LogOut,
   Palette,
   Plus,
   QrCode,
@@ -17,6 +19,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { PaymentRecord, TenantStore, ThemeTemplate } from "@/types/tenant";
+import type { UserRole } from "@/lib/rbacAuth";
 import { THEME_PRESETS } from "@/config/themes";
 
 type AdminTab = "theme" | "brands" | "arrivals" | "doctors" | "inquiries" | "payments";
@@ -25,11 +28,14 @@ export function StoreAdminConsole({
   initialStore,
   initialPayments,
   basePath,
+  userRole,
 }: {
   initialStore: TenantStore;
   initialPayments: PaymentRecord[];
   basePath: string;
+  userRole: UserRole;
 }) {
+  const router = useRouter();
   const [store, setStore] = useState<TenantStore>(initialStore);
   const [tab, setTab] = useState<AdminTab>("theme");
   const [notice, setNotice] = useState("");
@@ -305,12 +311,12 @@ export function StoreAdminConsole({
                 {store.storeName} — Admin Panel
               </h1>
               <div className="text-[11px] font-mono text-brand-700">
-                {store.subdomain}.upmeds.in &bull; Plan: {store.billing.planType}
+                {store.subdomain}.upmeds.in &bull; Role: {userRole}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href={qrHref}
               className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl"
@@ -318,12 +324,26 @@ export function StoreAdminConsole({
               <QrCode className="w-3.5 h-3.5" />
               <span>A4 QR Poster</span>
             </Link>
-            <Link
-              href="/super-admin"
-              className="inline-flex items-center gap-1.5 text-xs font-bold bg-slatebrand text-white px-3 py-2 rounded-xl"
+            {userRole === "SUPER_ADMIN" && (
+              <Link
+                href="/super-admin"
+                className="inline-flex items-center gap-1.5 text-xs font-bold bg-slatebrand text-white px-3 py-2 rounded-xl"
+              >
+                <span>Super Admin</span>
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch("/api/auth", { method: "DELETE" });
+                router.push("/login");
+                router.refresh();
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl cursor-pointer"
             >
-              <span>All Subdomains</span>
-            </Link>
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
+            </button>
           </div>
         </div>
       </header>

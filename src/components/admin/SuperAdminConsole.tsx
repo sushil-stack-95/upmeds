@@ -2,11 +2,14 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Building2,
   CheckCircle2,
   ExternalLink,
   Globe,
+  KeyRound,
+  LogOut,
   Palette,
   Plus,
   Settings,
@@ -35,12 +38,15 @@ export function SuperAdminConsole({
   initialMembers,
   initialVisits,
   initialPayments,
+  adminEmail,
 }: {
   initialStores: TenantStore[];
   initialMembers: (PublicMarketingMember & { visitCount: number; convertedCount?: number })[];
   initialVisits: MarketingVisit[];
   initialPayments: PaymentRecord[];
+  adminEmail: string;
 }) {
+  const router = useRouter();
   const [section, setSection] = useState<AdminSection>("subdomains");
   const [stores, setStores] = useState<TenantStore[]>(initialStores);
   const [members, setMembers] = useState(initialMembers);
@@ -50,6 +56,8 @@ export function SuperAdminConsole({
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [pwdEditSub, setPwdEditSub] = useState<string | null>(null);
+  const [newStorePwd, setNewStorePwd] = useState("");
 
   // Form state
   const [planType, setPlanType] = useState<PlanType>("STANDARD_RETAIL");
@@ -198,6 +206,32 @@ export function SuperAdminConsole({
     }
   }
 
+  async function resetStorePassword(sub: string) {
+    if (newStorePwd.length < 6) {
+      setErrorMsg("Store password must be at least 6 characters.");
+      return;
+    }
+    const res = await fetch(`/api/tenants/${encodeURIComponent(sub)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ newAdminPassword: newStorePwd }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setErrorMsg(data.error || "Could not update store password.");
+      return;
+    }
+    setPwdEditSub(null);
+    setNewStorePwd("");
+    setSuccessMsg(`Updated Store Admin password for ${sub}.upmeds.in`);
+  }
+
+  async function handleLogout() {
+    await fetch("/api/auth", { method: "DELETE" });
+    router.push("/login");
+    router.refresh();
+  }
+
   const planDefaults = PLAN_DEFAULTS[planType];
 
   return (
@@ -213,7 +247,7 @@ export function SuperAdminConsole({
                 upmeds.in — Super Admin Console
               </h1>
               <div className="text-[11px] text-slate-400">
-                Multi-Subdomain, 1st Yr Server/Domain &amp; Per-Tenant Theme Manager
+                SUPER_ADMIN ({adminEmail}) &bull; Subdomains, Payments &amp; Marketing CRM
               </div>
             </div>
           </div>
@@ -241,6 +275,14 @@ export function SuperAdminConsole({
             >
               <Plus className="w-4 h-4" />
               <span>{showForm && section === "subdomains" ? "Close Form" : "Add New Subdomain"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
             </button>
           </div>
         </div>
@@ -773,7 +815,36 @@ export function SuperAdminConsole({
                           <Settings className="w-3 h-3" />
                           <span>Admin</span>
                         </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPwdEditSub(pwdEditSub === store.subdomain ? null : store.subdomain);
+                            setNewStorePwd("");
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-1.5 rounded-lg cursor-pointer"
+                        >
+                          <KeyRound className="w-3 h-3" />
+                          <span>Password</span>
+                        </button>
                       </div>
+                      {pwdEditSub === store.subdomain && (
+                        <div className="mt-2 flex items-center gap-1.5">
+                          <input
+                            type="password"
+                            value={newStorePwd}
+                            onChange={(e) => setNewStorePwd(e.target.value)}
+                            placeholder="New pwd (6+ chars)"
+                            className="px-2 py-1 rounded-lg border border-slate-300 text-xs w-36"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => resetStorePassword(store.subdomain)}
+                            className="bg-brand-700 text-white font-bold px-2.5 py-1 rounded-lg text-xs cursor-pointer"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

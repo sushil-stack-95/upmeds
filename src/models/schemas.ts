@@ -73,6 +73,8 @@ const StoreSchema = new Schema(
     contactEmail: { type: String, default: "" },
     contactPhone: { type: String, default: "" },
     whatsappNumber: { type: String, default: "" },
+    adminEmail: { type: String, index: true, sparse: true },
+    adminPasswordHash: { type: String, default: "" },
     owner: {
       name: String,
       designation: String,

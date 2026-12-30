@@ -5,13 +5,19 @@ import {
   toggleMarketingMemberStatus,
   updateMarketingMemberPassword,
 } from "@/lib/marketingStore";
+import { requireSuperAdmin } from "@/lib/rbacAuth";
 
 export async function GET() {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
+
   const members = await listMarketingMembers();
   return NextResponse.json({ members });
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
   try {
     const body = await req.json();
     const member = await registerMarketingMember({
@@ -28,6 +34,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
   try {
     const body = await req.json();
     const memberId = String(body.memberId || "");

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
-import { updateTenantStore } from "@/lib/tenantStore";
+import { sanitizeStoreForAdmin, updateTenantStore } from "@/lib/tenantStore";
+import { requireStoreOrSuperAdmin } from "@/lib/rbacAuth";
 import type { MedicineBrand } from "@/types/tenant";
 
 export async function POST(
@@ -9,6 +10,9 @@ export async function POST(
 ) {
   try {
     const { tenant } = await context.params;
+    const cleanTenant = decodeURIComponent(tenant);
+    const auth = await requireStoreOrSuperAdmin(cleanTenant);
+    if ("errorResponse" in auth) return auth.errorResponse;
     const contentType = req.headers.get("content-type") || "";
     const today = new Date().toISOString().slice(0, 10);
 
@@ -83,7 +87,7 @@ export async function POST(
       return NextResponse.json({
         ok: true,
         importedCount: imported.length,
-        store: updated,
+        store: sanitizeStoreForAdmin(updated),
       });
     }
 
@@ -119,7 +123,7 @@ export async function POST(
       },
     }));
 
-    return NextResponse.json({ ok: true, store: updated }, { status: 201 });
+    return NextResponse.json({ ok: true, store: sanitizeStoreForAdmin(updated) }, { status: 201 });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to save medicine brands.";
     return NextResponse.json({ error: message }, { status: 400 });
@@ -132,15 +136,19 @@ export async function DELETE(
 ) {
   try {
     const { tenant } = await context.params;
+    const cleanTenant = decodeURIComponent(tenant);
+    const auth = await requireStoreOrSuperAdmin(cleanTenant);
+    if ("errorResponse" in auth) return auth.errorResponse;
+
     const id = req.nextUrl.searchParams.get("id");
     if (!id) {
       return NextResponse.json({ error: "Brand id is required." }, { status: 400 });
     }
-    const updated = await updateTenantStore(decodeURIComponent(tenant), (store) => ({
+    const updated = await updateTenantStore(cleanTenant, (store) => ({
       ...store,
       brands: store.brands.filter((b) => b.id !== id),
     }));
-    return NextResponse.json({ ok: true, store: updated });
+    return NextResponse.json({ ok: true, store: sanitizeStoreForAdmin(updated) });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to delete brand.";
     return NextResponse.json({ error: message }, { status: 400 });

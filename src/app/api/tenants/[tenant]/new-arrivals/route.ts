@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateTenantStore } from "@/lib/tenantStore";
+import { sanitizeStoreForAdmin, updateTenantStore } from "@/lib/tenantStore";
+import { requireStoreOrSuperAdmin } from "@/lib/rbacAuth";
 
 function toSlug(text: string): string {
   return text
@@ -14,6 +15,10 @@ export async function POST(
 ) {
   try {
     const { tenant } = await context.params;
+    const cleanTenant = decodeURIComponent(tenant);
+    const auth = await requireStoreOrSuperAdmin(cleanTenant);
+    if ("errorResponse" in auth) return auth.errorResponse;
+
     const body = await req.json();
     const brandName = String(body.brandName || "").trim();
     const productName = String(body.productName || brandName).trim();
@@ -26,7 +31,7 @@ export async function POST(
     const highlight = new Date(today);
     highlight.setDate(highlight.getDate() + 30);
 
-    const updated = await updateTenantStore(decodeURIComponent(tenant), (store) => ({
+    const updated = await updateTenantStore(cleanTenant, (store) => ({
       ...store,
       newArrivals: [
         {
@@ -45,7 +50,10 @@ export async function POST(
       ],
     }));
 
-    return NextResponse.json({ ok: true, store: updated }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, store: sanitizeStoreForAdmin(updated) },
+      { status: 201 }
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to add new arrival.";
     return NextResponse.json({ error: message }, { status: 400 });
@@ -58,15 +66,19 @@ export async function DELETE(
 ) {
   try {
     const { tenant } = await context.params;
+    const cleanTenant = decodeURIComponent(tenant);
+    const auth = await requireStoreOrSuperAdmin(cleanTenant);
+    if ("errorResponse" in auth) return auth.errorResponse;
+
     const id = req.nextUrl.searchParams.get("id");
     if (!id) {
       return NextResponse.json({ error: "Arrival id is required." }, { status: 400 });
     }
-    const updated = await updateTenantStore(decodeURIComponent(tenant), (store) => ({
+    const updated = await updateTenantStore(cleanTenant, (store) => ({
       ...store,
       newArrivals: store.newArrivals.filter((n) => n.id !== id),
     }));
-    return NextResponse.json({ ok: true, store: updated });
+    return NextResponse.json({ ok: true, store: sanitizeStoreForAdmin(updated) });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to remove arrival.";
     return NextResponse.json({ error: message }, { status: 400 });

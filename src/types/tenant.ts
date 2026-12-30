@@ -133,6 +133,8 @@ export interface TenantStore {
   contactEmail: string;
   contactPhone: string;
   whatsappNumber: string;
+  adminEmail?: string;
+  adminPasswordHash?: string;
   owner: {
     name: string;
     designation: string;

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getStoreBySubdomainOrDomain } from "@/lib/tenantStore";
+import { getStoreBySubdomainOrDomain, sanitizeStoreForAdmin } from "@/lib/tenantStore";
 import { listPayments } from "@/lib/paymentStore";
 import { getTenantBasePath } from "@/lib/requestHost";
+import { getAuthSession } from "@/lib/rbacAuth";
 import { StoreAdminConsole } from "@/components/admin/StoreAdminConsole";
+import { UnifiedLoginForm } from "@/components/auth/UnifiedLoginForm";
 
 export const dynamic = "force-dynamic";
 
@@ -23,15 +25,41 @@ export default async function TenantAdminPage({
     notFound();
   }
 
-  const [basePath, payments] = await Promise.all([
+  const [basePath, session] = await Promise.all([
     getTenantBasePath(store.subdomain),
-    listPayments({ subdomain: store.subdomain }),
+    getAuthSession(),
   ]);
+
+  const allowed =
+    session?.role === "SUPER_ADMIN" ||
+    (session?.role === "STORE_ADMIN" &&
+      session.subdomain?.toLowerCase() === store.subdomain.toLowerCase());
+
+  if (!allowed) {
+    return (
+      <main className="min-h-screen bg-slate-50 py-16 px-4">
+        <UnifiedLoginForm
+          scope="store_admin"
+          fixedSubdomain={store.subdomain}
+          title={`${store.storeName} — Admin Login`}
+          subtitle={
+            session?.role === "STORE_ADMIN"
+              ? `Signed in as "${session.subdomain}". Please login with "${store.subdomain}" credentials.`
+              : "Sign in with your Store Subdomain / Admin Email & Password."
+          }
+          redirectAfterLogin={basePath ? `${basePath}/admin` : "/admin"}
+        />
+      </main>
+    );
+  }
+
+  const payments = await listPayments({ subdomain: store.subdomain });
   return (
     <StoreAdminConsole
-      initialStore={store}
+      initialStore={sanitizeStoreForAdmin(store)}
       initialPayments={payments}
       basePath={basePath}
+      userRole={session.role}
     />
   );
 }

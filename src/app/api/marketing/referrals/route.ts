@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedMarketingMemberId } from "@/lib/marketingAuth";
 import { resolveAndMarkMarketingReferral } from "@/lib/marketingStore";
+import { getAuthSession } from "@/lib/rbacAuth";
 import { listAllStores } from "@/lib/tenantStore";
 
 export async function GET(req: NextRequest) {
@@ -37,9 +38,20 @@ export async function GET(req: NextRequest) {
     applyConversion: false,
   });
 
+  const session = await getAuthSession();
+  const isSuper = session?.role === "SUPER_ADMIN";
+
   return NextResponse.json({
     matched: Boolean(result.referral),
-    referral: result.referral || null,
-    matchedVisit: result.matchedVisit || null,
+    referral: result.referral
+      ? {
+          marketingMemberName: result.referral.marketingMemberName,
+          referralCode: result.referral.referralCode,
+        }
+      : null,
+    matchedVisit:
+      isSuper && result.matchedVisit
+        ? { shopName: result.matchedVisit.shopName }
+        : null,
   });
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { getAuthenticatedMarketingMemberId } from "@/lib/marketingAuth";
+import { requireSuperAdmin } from "@/lib/rbacAuth";
 import {
   addMarketingVisit,
   listMarketingVisits,
@@ -52,6 +53,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Not logged in." }, { status: 401 });
     }
     memberId = authId;
+  } else {
+    const auth = await requireSuperAdmin();
+    if ("errorResponse" in auth) return auth.errorResponse;
   }
 
   const visits = await listMarketingVisits({ memberId, date });
@@ -61,19 +65,17 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const authMemberId = await getAuthenticatedMarketingMemberId();
+    if (!authMemberId) {
+      return NextResponse.json(
+        { error: "Please login as a Marketing Team user first." },
+        { status: 401 }
+      );
+    }
     const contentType = req.headers.get("content-type") || "";
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
-      const marketingMemberId =
-        authMemberId || String(formData.get("marketingMemberId") || "");
-
-      if (!marketingMemberId) {
-        return NextResponse.json(
-          { error: "Please login as a Marketing Team user first." },
-          { status: 401 }
-        );
-      }
+      const marketingMemberId = authMemberId;
 
       let shopPhotoUrl: string | undefined;
       const photoFile = formData.get("shopPhoto");
@@ -98,13 +100,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const marketingMemberId = authMemberId || String(body.marketingMemberId || "");
-    if (!marketingMemberId) {
-      return NextResponse.json(
-        { error: "Please login as a Marketing Team user first." },
-        { status: 401 }
-      );
-    }
+    const marketingMemberId = authMemberId;
 
     const visit = await addMarketingVisit({
       marketingMemberId,
@@ -127,6 +123,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
   try {
     const body = await req.json();
     const visitId = String(body.visitId || "");

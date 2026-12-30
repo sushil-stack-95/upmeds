@@ -5,6 +5,7 @@ import {
   updatePaymentStatus,
 } from "@/lib/paymentStore";
 import { getStoreBySubdomainOrDomain } from "@/lib/tenantStore";
+import { requireStoreOrSuperAdmin, requireSuperAdmin } from "@/lib/rbacAuth";
 import type {
   PaymentCategory,
   PaymentMode,
@@ -13,11 +14,19 @@ import type {
 
 export async function GET(req: NextRequest) {
   const subdomain = req.nextUrl.searchParams.get("subdomain") || undefined;
+  const auth = subdomain
+    ? await requireStoreOrSuperAdmin(subdomain)
+    : await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
+
   const payments = await listPayments({ subdomain });
   return NextResponse.json({ payments });
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
+
   try {
     const body = await req.json();
     const subdomain = String(body.subdomain || "").trim().toLowerCase();
@@ -54,6 +63,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
+
   try {
     const body = await req.json();
     const id = String(body.id || "");

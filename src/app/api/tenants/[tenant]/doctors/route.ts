@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateTenantStore } from "@/lib/tenantStore";
+import { sanitizeStoreForAdmin, updateTenantStore } from "@/lib/tenantStore";
+import { requireStoreOrSuperAdmin } from "@/lib/rbacAuth";
 
 export async function POST(
   req: NextRequest,
@@ -7,6 +8,9 @@ export async function POST(
 ) {
   try {
     const { tenant } = await context.params;
+    const cleanTenant = decodeURIComponent(tenant);
+    const auth = await requireStoreOrSuperAdmin(cleanTenant);
+    if ("errorResponse" in auth) return auth.errorResponse;
     const body = await req.json();
     const name = String(body.name || "").trim();
     const degree = String(body.degree || "").trim();
@@ -38,7 +42,10 @@ export async function POST(
       ],
     }));
 
-    return NextResponse.json({ ok: true, store: updated }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, store: sanitizeStoreForAdmin(updated) },
+      { status: 201 }
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to add doctor.";
     return NextResponse.json({ error: message }, { status: 400 });
@@ -51,15 +58,19 @@ export async function DELETE(
 ) {
   try {
     const { tenant } = await context.params;
+    const cleanTenant = decodeURIComponent(tenant);
+    const auth = await requireStoreOrSuperAdmin(cleanTenant);
+    if ("errorResponse" in auth) return auth.errorResponse;
+
     const id = req.nextUrl.searchParams.get("id");
     if (!id) {
       return NextResponse.json({ error: "Doctor id is required." }, { status: 400 });
     }
-    const updated = await updateTenantStore(decodeURIComponent(tenant), (store) => ({
+    const updated = await updateTenantStore(cleanTenant, (store) => ({
       ...store,
       doctors: store.doctors.filter((d) => d.id !== id),
     }));
-    return NextResponse.json({ ok: true, store: updated });
+    return NextResponse.json({ ok: true, store: sanitizeStoreForAdmin(updated) });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to delete doctor.";
     return NextResponse.json({ error: message }, { status: 400 });

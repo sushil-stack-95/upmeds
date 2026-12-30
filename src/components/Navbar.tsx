@@ -18,8 +18,9 @@ export function Navbar() {
     { href: "/#demo", label: t.navDemo },
     { href: "/pricing", label: t.navPricing },
     { href: "/hospital-pharmacy-website", label: lang === "hi" ? "अस्पताल" : "Hospital" },
+    { href: "/register", label: lang === "hi" ? "रजिस्टर करें" : "Register" },
+    { href: "/login", label: lang === "hi" ? "लॉगिन" : "Login" },
     { href: "/#faq", label: t.navFaq },
-    { href: "/#contact", label: t.navContact },
   ];
 
   return (
@@ -109,6 +110,20 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/register"
+            onClick={() => setMobileOpen(false)}
+            className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-700"
+          >
+            {lang === "hi" ? "नया सबडोमेन रजिस्टर करें" : "Register Subdomain"}
+          </Link>
+          <Link
+            href="/login"
+            onClick={() => setMobileOpen(false)}
+            className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 border border-slate-200"
+          >
+            {lang === "hi" ? "स्टोर / एडमिन लॉगिन" : "Store / Admin Login"}
+          </Link>
           <Link
             href="/up-fsda-medical-store-website-rule"
             onClick={() => setMobileOpen(false)}

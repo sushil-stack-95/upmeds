@@ -10,6 +10,7 @@ import { PLAN_DEFAULTS } from "@/config/themes";
 import { connectMongo } from "@/lib/mongodb";
 import { StoreModel } from "@/models/schemas";
 import { resolveAndMarkMarketingReferral } from "@/lib/marketingStore";
+import { hashPassword, verifyPassword } from "@/lib/marketingAuth";
 
 export { PLAN_DEFAULTS, THEME_PRESETS } from "@/config/themes";
 
@@ -542,13 +543,27 @@ export async function getStoreBySubdomainOrDomain(
   );
 }
 
+export function sanitizeStoreForAdmin(store: TenantStore): TenantStore {
+  const { adminPasswordHash: _hash, ...rest } = store;
+  void _hash;
+  return rest;
+}
+
 /**
- * Strips private Doctor fields (homeAddress, contactNumber, emergencyContact)
- * and private inquiries before returning store data to public routes.
+ * Strips private Doctor fields (homeAddress, contactNumber, emergencyContact),
+ * private inquiries, and admin credentials before returning store data to public routes.
  */
 export function toPublicTenantStore(store: TenantStore): PublicTenantStore {
-  const { inquiries: _inquiries, doctors, ...rest } = store;
+  const {
+    inquiries: _inquiries,
+    doctors,
+    adminPasswordHash: _hash,
+    adminEmail: _adminEmail,
+    ...rest
+  } = store;
   void _inquiries;
+  void _hash;
+  void _adminEmail;
   return {
     ...rest,
     doctors: doctors
@@ -584,6 +599,8 @@ export async function createTenantStore(input: {
   address: string;
   referralCode?: string;
   referralMemberId?: string;
+  adminEmail?: string;
+  adminPassword?: string;
 }): Promise<TenantStore> {
   const stores = await listAllStores();
   const cleanSub = input.subdomain
@@ -628,6 +645,10 @@ export async function createTenantStore(input: {
     contactEmail: input.contactEmail.trim(),
     contactPhone: input.contactPhone.trim(),
     whatsappNumber: input.contactPhone.replace(/[^\d]/g, ""),
+    adminEmail: (input.adminEmail || input.contactEmail).trim().toLowerCase(),
+    adminPasswordHash: input.adminPassword
+      ? hashPassword(input.adminPassword)
+      : hashPassword("Store@123"),
     owner: {
       name: input.ownerName.trim() || input.licenseHolderName.trim(),
       designation: "Proprietor & License Holder",
@@ -728,4 +749,47 @@ export async function updateTenantStore(
   next[idx] = updated;
   await writeStoresFile(next);
   return updated;
+}
+
+export async function authenticateStoreAdmin(
+  identifier: string,
+  password: string
+): Promise<TenantStore> {
+  const cleanId = identifier.trim().toLowerCase();
+  const stores = await listAllStores();
+  const store = stores.find(
+    (s) =>
+      s.subdomain.toLowerCase() === cleanId ||
+      (s.adminEmail || s.contactEmail).toLowerCase() === cleanId
+  );
+
+  if (!store) {
+    throw new Error("Invalid store email/subdomain or password.");
+  }
+
+  // Seeded demo stores without custom hash accept default demo password Store@123
+  const valid = store.adminPasswordHash
+    ? verifyPassword(password, store.adminPasswordHash)
+    : password === "Store@123";
+
+  if (!valid) {
+    throw new Error("Invalid store email/subdomain or password.");
+  }
+
+  return store;
+}
+
+export async function updateStoreAdminPassword(
+  subdomain: string,
+  newPassword: string,
+  adminEmail?: string
+): Promise<TenantStore> {
+  if (newPassword.length < 6) {
+    throw new Error("Store admin password must be at least 6 characters.");
+  }
+  return updateTenantStore(subdomain, (store) => ({
+    ...store,
+    adminEmail: adminEmail ? adminEmail.trim().toLowerCase() : store.adminEmail || store.contactEmail,
+    adminPasswordHash: hashPassword(newPassword),
+  }));
 }

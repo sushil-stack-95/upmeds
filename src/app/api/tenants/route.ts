@@ -1,14 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createTenantStore, listAllStores, PLAN_DEFAULTS } from "@/lib/tenantStore";
+import {
+  createTenantStore,
+  listAllStores,
+  PLAN_DEFAULTS,
+  sanitizeStoreForAdmin,
+} from "@/lib/tenantStore";
 import { addPaymentRecord } from "@/lib/paymentStore";
+import { requireSuperAdmin } from "@/lib/rbacAuth";
 import type { PaymentMode, PlanType, ThemeTemplate } from "@/types/tenant";
 
 export async function GET() {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
+
   const stores = await listAllStores();
-  return NextResponse.json({ stores });
+  return NextResponse.json({ stores: stores.map(sanitizeStoreForAdmin) });
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireSuperAdmin();
+  if ("errorResponse" in auth) return auth.errorResponse;
+
   try {
     const body = await req.json();
     const planType = (body.planType || "STANDARD_RETAIL") as PlanType;
@@ -26,6 +38,8 @@ export async function POST(req: NextRequest) {
       licenseHolderName: String(body.licenseHolderName || ""),
       contactEmail: String(body.contactEmail || ""),
       contactPhone: String(body.contactPhone || ""),
+      adminEmail: body.adminEmail ? String(body.adminEmail) : undefined,
+      adminPassword: body.adminPassword ? String(body.adminPassword) : undefined,
       planType,
       template: (body.template || defaults.template) as ThemeTemplate,
       primaryColor: String(body.primaryColor || defaults.primaryColor),
@@ -59,7 +73,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json({ ok: true, store: created }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, store: sanitizeStoreForAdmin(created) },
+      { status: 201 }
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to create store.";
     return NextResponse.json({ error: message }, { status: 400 });
