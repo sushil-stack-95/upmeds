@@ -48,14 +48,14 @@ export const ecosystemProjects: EcosystemProject[] = [
   },
   {
     id: "prepilot",
-    name: "PrePilot",
+    name: "PrepPilot",
     taglineEn: "AI Career, Interview & Prep Platform",
     taglineHi: "AI करियर व इंटरव्यू तैयारी प्लेटफॉर्म",
     descEn:
       "Smart preparation workspace helping students and developers practice interviews, tests, and tech skills faster.",
     descHi:
       "स्टूडेंट्स और डेवलपर्स के लिए इंटरव्यू, मॉक टेस्ट और करियर तैयारी का स्मार्ट AI प्लेटफॉर्म।",
-    url: "https://prepilot.vercel.app",
+    url: "https://preppilot.sushilkumar.tech",
     category: "AI & Career",
     badgeEn: "AI Prep",
     badgeHi: "AI तैयारी",

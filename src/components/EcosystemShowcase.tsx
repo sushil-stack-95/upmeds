@@ -146,8 +146,8 @@ export function EcosystemShowcase() {
               </span>
               <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slatebrand">
                 {isHi
-                  ? "PrePilot, Falcon VPN, Vibears Hub, Shayari, DivyaGranth, HomePulse & Games"
-                  : "PrePilot, Falcon VPN, Vibears Hub, Shayari, DivyaGranth, HomePulse & Games"}
+                  ? "PrepPilot, Falcon VPN, Vibears Hub, Shayari, DivyaGranth, HomePulse & Games"
+                  : "PrepPilot, Falcon VPN, Vibears Hub, Shayari, DivyaGranth, HomePulse & Games"}
               </h2>
             </div>
 
@@ -277,8 +277,8 @@ export function HomeEcosystemSection() {
               </span>
               <h3 className="text-lg sm:text-xl font-extrabold text-slatebrand mt-2">
                 {isHi
-                  ? "PrePilot, Falcon VPN, Games, Vibears Shayari, DivyaGranth & HomePulse एक्सप्लोर करें"
-                  : "Discover PrePilot, Falcon VPN, Games, Vibears Shayari, DivyaGranth & HomePulse"}
+                  ? "PrepPilot, Falcon VPN, Games, Vibears Shayari, DivyaGranth & HomePulse एक्सप्लोर करें"
+                  : "Discover PrepPilot, Falcon VPN, Games, Vibears Shayari, DivyaGranth & HomePulse"}
               </h3>
             </div>
             <Link
