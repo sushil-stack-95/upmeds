@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Building2, Check, ExternalLink, MapPin, Sparkles, Stethoscope } from "lucide-react";
+import { ArrowRight, Building2, Check, ExternalLink, MapPin, Sparkles, Stethoscope } from "lucide-react";
 import { useAppContext } from "@/components/LanguageProvider";
 import { copy } from "@/data/translations";
 import {
@@ -207,20 +207,41 @@ export function PricingSection({
 
         {/* Optional Add-ons Grid */}
         <div className="mt-10">
-          <h3 className="text-lg sm:text-xl font-extrabold text-slatebrand mb-4">{t.addonsTitle}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 className="text-lg sm:text-xl font-extrabold text-slatebrand">{t.addonsTitle}</h3>
+            <Link
+              href="/addons"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-brand-700 hover:text-brand-800 bg-brand-50 border border-brand-200 px-3.5 py-1.5 rounded-xl transition"
+            >
+              <span>
+                {lang === "hi" ? "सभी ऐड-ऑन का पूरा विवरण देखें" : "Explore All Add-Ons in Detail"}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {optionalAddOns.map((addon) => (
-              <div key={addon.titleEn} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                <div className="font-bold text-slatebrand text-sm">
-                  {lang === "hi" ? addon.titleHi : addon.titleEn}
+              <Link
+                key={addon.slug}
+                href={`/addons#${addon.slug}`}
+                className="group bg-white hover:border-brand-400 rounded-2xl p-5 border border-slate-200 shadow-sm transition flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="font-bold text-slatebrand text-sm group-hover:text-brand-700 transition">
+                    {lang === "hi" ? addon.titleHi : addon.titleEn}
+                  </div>
+                  <div className="text-xs font-extrabold text-brand-700 mt-1">
+                    {lang === "hi" ? addon.priceHi : addon.priceEn}
+                  </div>
+                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                    {lang === "hi" ? addon.descHi : addon.descEn}
+                  </p>
                 </div>
-                <div className="text-xs font-extrabold text-brand-700 mt-1">
-                  {lang === "hi" ? addon.priceHi : addon.priceEn}
+                <div className="text-xs font-bold text-brand-700 inline-flex items-center gap-1 pt-1">
+                  <span>{lang === "hi" ? "पूरा विवरण देखें" : "View Full Details"}</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  {lang === "hi" ? addon.descHi : addon.descEn}
-                </p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

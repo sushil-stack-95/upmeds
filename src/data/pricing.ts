@@ -361,70 +361,234 @@ export const metroDiyComparisonRows: ComparisonRow[] = [
   },
 ];
 
-export const optionalAddOns = [
+export interface OptionalAddOn {
+  slug: string;
+  badgeEn: string;
+  badgeHi: string;
+  titleEn: string;
+  titleHi: string;
+  priceEn: string;
+  priceHi: string;
+  descEn: string;
+  descHi: string;
+  highlightsEn: string[];
+  highlightsHi: string[];
+  bestForEn: string;
+  bestForHi: string;
+  demoHref?: string;
+  demoLabelEn?: string;
+  demoLabelHi?: string;
+}
+
+export const optionalAddOns: OptionalAddOn[] = [
   {
+    slug: "seo-foundation-setup",
+    badgeEn: "Google Search Setup",
+    badgeHi: "Google सर्च सेटअप",
     titleEn: "One-Time SEO Foundation Setup",
     titleHi: "वन-टाइम SEO फाउंडेशन सेटअप",
     priceEn: "₹2,000 – ₹3,000 (Standard) • ₹3,500 – ₹5,000 (Metro/Hospital)",
     priceHi: "₹2,000 – ₹3,000 (स्टैंडर्ड) • ₹3,500 – ₹5,000 (मेट्रो/अस्पताल)",
     descEn: "Google Search Console indexing, Meta Tags, dynamic Sitemap, LocalBusiness Schema & Google Maps linking.",
     descHi: "Google Search Console इंडेक्सिंग, Meta Tags, डायनामिक Sitemap, LocalBusiness Schema व Google Maps लिंकिंग।",
+    highlightsEn: [
+      "Google Search Console verification & dynamic sitemap.xml submission",
+      "City + Store Name + Drug License optimized Meta Titles & Descriptions",
+      "Structured Pharmacy / LocalBusiness JSON-LD Schema for rich Google results",
+      "Google Maps & Google Business Profile deep-linking + Auto-SEO New Brands routing (/brands/[slug])",
+    ],
+    highlightsHi: [
+      "Google Search Console वेरिफिकेशन व डायनामिक sitemap.xml सबमिशन",
+      "शहर + स्टोर नाम + ड्रग लाइसेंस के अनुसार Meta Titles और Descriptions",
+      "रिच Google रिजल्ट्स के लिए Pharmacy / LocalBusiness JSON-LD Schema",
+      "Google Maps लिंकिंग + नए ब्रांड्स के लिए ऑटो-SEO (/brands/[slug]) पेज सेटअप",
+    ],
+    bestForEn: "Medical stores and hospitals launching fresh online who want fast local Google visibility.",
+    bestForHi: "वे मेडिकल स्टोर व अस्पताल जो अपने शहर की Google सर्च में जल्दी ऊपर आना चाहते हैं।",
   },
   {
+    slug: "annual-seo-maintenance",
+    badgeEn: "Ongoing Ranking",
+    badgeHi: "वार्षिक SEO सुरक्षा",
     titleEn: "Annual SEO Maintenance (2nd Yr+)",
     titleHi: "वार्षिक SEO मेंटेनेंस (दूसरे वर्ष से)",
     priceEn: "+₹500/yr (Standard) • +₹1,000/yr (Metro Pharmacy) • +₹1,500–₹3,000/yr (Hospital)",
     priceHi: "+₹500/वर्ष (स्टैंडर्ड) • +₹1,000/वर्ष (मेट्रो फार्मेसी) • +₹1,500–₹3,000/वर्ष (अस्पताल)",
     descEn: "Ongoing local ranking checks, new brand URL indexing, schema updates, and seasonal Google Business optimization.",
     descHi: "निरंतर लोकल रैंकिंग जांच, नए ब्रांड URL इंडेक्सिंग, स्कीमा अपडेट व Google Business ऑप्टिमाइजेशन।",
+    highlightsEn: [
+      "Quarterly Search Console crawl health & indexing audit",
+      "Continuous indexing of newly uploaded medicines & New Brand Arrival pages",
+      "Local city keyword & Google Business Profile updates",
+      "Schema.org & mobile Core Web Vitals compatibility updates",
+    ],
+    highlightsHi: [
+      "तिमाही Google Search Console क्रॉल हेल्थ व इंडेक्सिंग जांच",
+      "हर नए अपलोड किए गए ब्रांड व New Arrival पेज की लगातार Google इंडेक्सिंग",
+      "लोकल शहर कीवर्ड व Google Business प्रोफाइल अपडेट",
+      "Schema.org व मोबाइल स्पीड (Core Web Vitals) अपडेट्स",
+    ],
+    bestForEn: "Pharmacies, wholesalers & hospitals staying ahead of local competitors year after year.",
+    bestForHi: "रिटेल फार्मेसी, होलसेलर व अस्पताल जो साल भर लोकल सर्च में आगे बने रहना चाहते हैं।",
   },
   {
+    slug: "custom-domain-upgrade",
+    badgeEn: "Standalone Brand",
+    badgeHi: "खुद का डोमेन",
     titleEn: "Custom Domain Upgrade (.in / .com)",
     titleHi: "कस्टम डोमेन अपग्रेड (.in / .com)",
     priceEn: "+₹1,500 – ₹2,000 Setup • ₹2,500 1st Yr",
     priceHi: "+₹1,500 – ₹2,000 सेटअप • ₹2,500 पहला वर्ष",
     descEn: "Run your store on your own dedicated domain (e.g. www.apnamedical.in) instead of storename.upmeds.in.",
     descHi: "storename.upmeds.in के बजाय अपने खुद के डोमेन (जैसे www.apnamedical.in) पर वेबसाइट चलाएं।",
+    highlightsEn: [
+      "Complete DNS A & CNAME configuration for your own .in / .com domain",
+      "Automated HTTPS SSL certificate & www-to-root canonical normalization",
+      "Zero-downtime migration while keeping all stock, brands, QR & Google links intact",
+      "Full brand trust on visiting cards, carry bags, WhatsApp & counter boards",
+    ],
+    highlightsHi: [
+      "आपके खुद के .in / .com डोमेन के लिए पूरा DNS A और CNAME सेटअप",
+      "ऑटोमैटिक HTTPS SSL सर्टिफिकेट व कैनोनिकल URL नॉर्मलाइजेशन",
+      "बिना डेटा या स्टॉक खोए सबडोमेन से कस्टम डोमेन पर आसान शिफ्टिंग",
+      "विजिटिंग कार्ड, कैरी बैग व साइन बोर्ड पर प्रोफेशनल ब्रांड पहचान",
+    ],
+    bestForEn: "Established medical stores, wholesale distributors, and hospitals building an independent brand.",
+    bestForHi: "स्थापित मेडिकल स्टोर, थोक विक्रेता और अस्पताल जो अपना स्वतंत्र ब्रांड बनाना चाहते हैं।",
   },
   {
+    slug: "multi-branch-expansion",
+    badgeEn: "Store Chains",
+    badgeHi: "मल्टी-ब्रांच चेन",
     titleEn: "Multi-Branch / Chain Expansion",
     titleHi: "मल्टी-ब्रांच / चेन विस्तार",
     priceEn: "Base Plan + ₹3,500 / extra branch",
     priceHi: "बेस प्लान + ₹3,500 / अतिरिक्त ब्रांच",
     descEn: "Unified management for medical store chains with branch-wise Drug License, Pharmacist & stock lists.",
     descHi: "एक से अधिक दुकानों के लिए ब्रांच-वार ड्रग लाइसेंस, फार्मासिस्ट और स्टॉक लिस्ट का एकीकृत प्रबंधन।",
+    highlightsEn: [
+      "Separate Drug License (Form 20/21) & Registered Pharmacist display per outlet",
+      "Branch-specific weekly stock upload, Google Maps & counter QR code poster",
+      "Consolidated multi-branch billing & centralized Super Admin monitoring",
+      "Consistent brand theme across every city or locality branch",
+    ],
+    highlightsHi: [
+      "हर ब्रांच के लिए अलग ड्रग लाइसेंस व रजिस्टर्ड फार्मासिस्ट की जानकारी (FSDA अनुरूप)",
+      "ब्रांच के अनुसार साप्ताहिक स्टॉक अपलोड, Google मैप व अलग QR पोस्टर",
+      "सभी ब्रांच की एक साथ मैनेजमेंट और कंसोलिडेटेड बिलिंग",
+      "सभी आउटलेट्स पर एक जैसी प्रोफेशनल थीम व पहचान",
+    ],
+    bestForEn: "Pharmacy groups running 2 or more outlets in the same city or across districts.",
+    bestForHi: "वे फार्मेसी ग्रुप जिनकी एक से अधिक शाखाएं (2+ दुकानें) संचालित होती हैं।",
   },
   {
+    slug: "managed-weekly-stock",
+    badgeEn: "Done-For-You Ops",
+    badgeHi: "मैनेज्ड स्टॉक सेवा",
     titleEn: "Managed Weekly Stock Upload",
     titleHi: "मैनेज्ड साप्ताहिक स्टॉक अपलोड सेवा",
     priceEn: "₹500 – ₹1,000 / month",
     priceHi: "₹500 – ₹1,000 / माह",
     descEn: "Send your weekly Marg/Tally/Excel export on WhatsApp and our team formats & uploads it for you.",
     descHi: "WhatsApp पर अपना Marg/Tally/Excel स्टॉक भेजें और हमारी टीम हर सप्ताह उसे अपडेट करेगी।",
+    highlightsEn: [
+      "Direct WhatsApp submission of Marg ERP, Tally, Vyapar or Medeil stock exports",
+      "Weekly cleanup & mapping into Brand Name, Salt, Manufacturer, PTR & PTC columns",
+      "Keeps Weekly Stock Updated timestamp fresh for UP FSDA Circular 3208 checks",
+      "Ideal when counter staff is busy and wants zero computer formatting hassle",
+    ],
+    highlightsHi: [
+      "Marg ERP, Tally, Vyapar या Excel फाइल सीधे WhatsApp पर भेजने की सुविधा",
+      "हमारी टीम खुद Brand, Salt, PTR व PTC कॉलम फॉर्मेट करके वेबसाइट पर अपलोड करेगी",
+      "UP FSDA निरीक्षण के लिए साप्ताहिक स्टॉक तारीख हमेशा ताजा बनी रहेगी",
+      "व्यस्त दुकानदारों के लिए बिना किसी तकनीकी झंझट के समय की बचत",
+    ],
+    bestForEn: "High-footfall retail pharmacies and busy wholesale agencies saving staff time.",
+    bestForHi: "अधिक भीड़ वाले मेडिकल स्टोर व व्यस्त होलसेल एजेंसी जो स्टाफ का समय बचाना चाहते हैं।",
   },
   {
+    slug: "acrylic-qr-standee",
+    badgeEn: "Physical Counter Display",
+    badgeHi: "काउंटर QR डिस्प्ले",
     titleEn: "Laminated Acrylic Counter QR Standee",
     titleHi: "लेमिनेटेड एक्रिलिक काउंटर QR स्टैंडी",
     priceEn: "₹300 – ₹500 / piece (Extra Hospital Counter: +₹2,500/yr)",
     priceHi: "₹300 – ₹500 / पीस (अतिरिक्त अस्पताल काउंटर: +₹2,500/वर्ष)",
     descEn: "Durable physical QR display for billing counters, plus printable A4 PDF included free in every plan.",
     descHi: "बिलिंग काउंटर के लिए टिकाऊ QR स्टैंडी (प्रिंट-रेडी A4 PDF हर प्लान में मुफ्त शामिल है)।",
+    highlightsEn: [
+      "Print-ready A4 QR Poster (/qr) included 100% free in every upmeds.in plan",
+      "Optional hard laminated acrylic countertop standee with Store Name & DL number",
+      "Extra Hospital IPD/OPD/Emergency dispensing counter QR licensing (+₹2,500/yr)",
+      "Inspectors & patients can scan instantly to verify Pharmacist, License & Stock",
+    ],
+    highlightsHi: [
+      "प्रिंट-रेडी A4 QR पोस्टर (/qr) हर प्लान में पूरी तरह मुफ्त शामिल है",
+      "काउंटर के लिए मजबूत लेमिनेटेड एक्रिलिक स्टैंडी (स्टोर नाम व DL नंबर के साथ)",
+      "अस्पतालों में अतिरिक्त IPD/OPD/इमरजेंसी काउंटर के लिए QR ऐड-ऑन (+₹2,500/वर्ष)",
+      "स्कैन करते ही ड्रग लाइसेंस, फार्मासिस्ट व स्टॉक तुरंत मोबाइल पर दिखता है",
+    ],
+    bestForEn: "Billing counters, OPD dispensing windows, and FSDA inspection readiness.",
+    bestForHi: "मेडिकल स्टोर बिलिंग काउंटर और अस्पताल के IPD/OPD दवा काउंटर के लिए।",
+    demoHref: "/sites/sharmamedical/qr",
+    demoLabelEn: "View Sample A4 QR Poster",
+    demoLabelHi: "सैंपल A4 QR पोस्टर देखें",
   },
   {
+    slug: "ecommerce-online-ordering",
+    badgeEn: "Online Orders + ACID DB",
+    badgeHi: "ऑनलाइन ऑर्डर + MySQL ACID",
     titleEn: "Optional E-Commerce & Online Order Add-On",
     titleHi: "वैकल्पिक ई-कॉमर्स व ऑनलाइन ऑर्डर ऐड-ऑन",
     priceEn: "₹4,000 – ₹6,000 (Standard) • ₹7,000 – ₹10,000 (Metro) + ₹1,500/yr Maint.",
     priceHi: "₹4,000 – ₹6,000 (स्टैंडर्ड) • ₹7,000 – ₹10,000 (मेट्रो) + ₹1,500/वर्ष मेंटेनेंस",
     descEn: "Super-Admin activated online shop per store: product listing, cart, WhatsApp Order & Pharmacy Custom Payment Gateway / UPI integration.",
     descHi: "सुपर एडमिन द्वारा अनुमोदित ऑनलाइन शॉप मॉड्यूल: प्रोडक्ट लिस्टिंग, कार्ट, WhatsApp ऑर्डर व फार्मेसी कस्टम पेमेंट गेटवे / UPI इंटीग्रेशन।",
+    highlightsEn: [
+      "Strictly gated by Super Admin — enabled only for approved pharmacies & hospitals",
+      "Dedicated /shop storefront with Search, Category filters, MRP discount & Rx Required badges",
+      "Dual Checkout: Instant WhatsApp Order summary + Pharmacy's Custom Payment Gateway / UPI deep-link / Counter Pickup",
+      "Backed by MySQL 8 InnoDB ACID transactions (BEGIN/COMMIT/ROLLBACK) with 1-click Rollback & Audit Trail in Admin",
+    ],
+    highlightsHi: [
+      "सुपर एडमिन कंट्रोल — सिर्फ अनुमति प्राप्त स्टोर के लिए ही ऑनलाइन शॉप चालू होगी",
+      "सर्च, कैटेगरी फिल्टर, MRP डिस्काउंट व Rx बैज के साथ समर्पित /shop पेज",
+      "WhatsApp ऑर्डर + फार्मेसी का अपना कस्टम पेमेंट गेटवे / UPI लिंक / काउंटर पिकअप",
+      "MySQL 8 InnoDB ACID ट्रांजैक्शन (BEGIN/COMMIT/ROLLBACK) व 1-क्लिक रोलबैक सपोर्ट",
+    ],
+    bestForEn: "Pharmacies offering local home delivery, OTC wellness orders, and direct UPI/gateway payments.",
+    bestForHi: "वे फार्मेसी जो होम डिलीवरी, OTC उत्पाद व ऑनलाइन पेमेंट स्वीकार करना चाहती हैं।",
+    demoHref: "/sites/sharmamedical/shop",
+    demoLabelEn: "Open Live Demo Shop",
+    demoLabelHi: "लाइव डेमो शॉप देखें",
   },
   {
+    slug: "doctor-portfolio-website",
+    badgeEn: "Under ₹100/Month Plan",
+    badgeHi: "₹100/माह से कम प्लान",
     titleEn: "Doctor Portfolio Website (Subdomain / Custom Domain)",
     titleHi: "डॉक्टर पोर्टफोलियो वेबसाइट (सबडोमेन / कस्टम डोमेन)",
     priceEn: "₹1,500 – ₹2,500 Setup + ₹1,000/yr (< ₹100/month) • Custom Domain: ₹4,000 – ₹6,000 Setup",
     priceHi: "₹1,500 – ₹2,500 सेटअप + ₹1,000/वर्ष (₹100/माह से कम) • कस्टम डोमेन: ₹4,000 – ₹6,000 सेटअप",
     descEn: "Doctor photo, multiple degrees & certificate uploads, awards, hospital/clinic OPD timings & clinic contact, private home/mobile protection, and max 10 gallery photos.",
     descHi: "डॉक्टर फोटो, मल्टीपल डिग्री व सर्टिफिकेट अपलोड, अवार्ड्स, अस्पताल/क्लिनिक टाइमिंग व कॉन्टैक्ट, प्राइवेट नंबर सुरक्षा और अधिकतम 10 गैलरी फोटो।",
+    highlightsEn: [
+      "Low-cost Subdomain Plan (₹1,500 – ₹2,500 Setup + ₹1,000/yr) or Custom .in/.com Domain Plan",
+      "Upload Doctor Portrait, Multiple Degrees, Certifications & Awards (JPG/PNG/PDF)",
+      "List all Hospitals & Clinics with OPD timings, fees & public Clinic Contact Number",
+      "Doctor Personal Email, Personal Mobile & Permanent Address stay 100% Admin-Private + Max 10 Gallery Photos",
+    ],
+    highlightsHi: [
+      "सस्ता Subdomain प्लान (₹1,500 – ₹2,500 सेटअप + ₹1,000/वर्ष) या Custom .in/.com डोमेन प्लान",
+      "डॉक्टर फोटो, मल्टीपल डिग्री, सर्टिफिकेट व अवार्ड अपलोड (JPG/PNG/PDF)",
+      "सभी अस्पताल व क्लिनिक की OPD टाइमिंग, फीस व क्लिनिक कॉन्टैक्ट नंबर की सूची",
+      "पर्सनल ईमेल, मोबाइल व स्थायी पता पब्लिक से सुरक्षित + अधिकतम 10 क्लिनिक गैलरी फोटो",
+    ],
+    bestForEn: "Consultants, Physicians, Surgeons & Polyclinics building Google search trust under ₹100/month.",
+    bestForHi: "कंसल्टेंट डॉक्टर, सर्जन व क्लिनिक जो ₹100/माह से कम में अपनी Google पहचान बनाना चाहते हैं।",
+    demoHref: "/doctor-portfolio",
+    demoLabelEn: "Compare Plans & Live Demo",
+    demoLabelHi: "प्लान तुलना व लाइव डेमो देखें",
   },
 ];
 

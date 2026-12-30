@@ -46,6 +46,16 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/addons" className="hover:text-white transition">
+                    {lang === "hi" ? "ग्रोथ, SEO व ई-कॉमर्स ऐड-ऑन" : "Growth, SEO & Optional Add-Ons"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/doctor-portfolio" className="hover:text-white transition">
+                    {lang === "hi" ? "डॉक्टर पोर्टफोलियो प्लान" : "Doctor Portfolio Website"}
+                  </Link>
+                </li>
+                <li>
                   <Link href="/register" className="hover:text-white transition">
                     {lang === "hi" ? "सबडोमेन रजिस्टर करें" : "Register Subdomain"}
                   </Link>
