@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getStoreBySubdomainOrDomain, sanitizeStoreForAdmin } from "@/lib/tenantStore";
 import { listPayments } from "@/lib/paymentStore";
+import { getOrderStorageEngineLabel, listOrdersBySubdomain } from "@/lib/orderStore";
 import { getTenantBasePath } from "@/lib/requestHost";
 import { getAuthSession } from "@/lib/rbacAuth";
 import { StoreAdminConsole } from "@/components/admin/StoreAdminConsole";
@@ -53,11 +54,16 @@ export default async function TenantAdminPage({
     );
   }
 
-  const payments = await listPayments({ subdomain: store.subdomain });
+  const [payments, orders] = await Promise.all([
+    listPayments({ subdomain: store.subdomain }),
+    listOrdersBySubdomain(store.subdomain),
+  ]);
   return (
     <StoreAdminConsole
       initialStore={sanitizeStoreForAdmin(store)}
       initialPayments={payments}
+      initialOrders={orders}
+      orderEngine={getOrderStorageEngineLabel()}
       basePath={basePath}
       userRole={session.role}
     />

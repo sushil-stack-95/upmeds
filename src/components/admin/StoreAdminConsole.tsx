@@ -19,7 +19,7 @@ import {
   Stethoscope,
   Trash2,
 } from "lucide-react";
-import type { PaymentRecord, TenantStore, ThemeTemplate } from "@/types/tenant";
+import type { EcommerceOrder, PaymentRecord, TenantStore, ThemeTemplate } from "@/types/tenant";
 import type { UserRole } from "@/lib/rbacAuth";
 import { GALLERY_PRESET_IMAGES, resolveGalleryImage, THEME_PRESETS } from "@/config/themes";
 import { StoreEcommerceAdminTab } from "@/components/admin/StoreEcommerceAdminTab";
@@ -29,16 +29,21 @@ type AdminTab = "theme" | "brands" | "arrivals" | "doctors" | "shop" | "inquirie
 export function StoreAdminConsole({
   initialStore,
   initialPayments,
+  initialOrders,
+  orderEngine,
   basePath,
   userRole,
 }: {
   initialStore: TenantStore;
   initialPayments: PaymentRecord[];
+  initialOrders: EcommerceOrder[];
+  orderEngine: string;
   basePath: string;
   userRole: UserRole;
 }) {
   const router = useRouter();
   const [store, setStore] = useState<TenantStore>(initialStore);
+  const [orders, setOrders] = useState<EcommerceOrder[]>(initialOrders);
   const [tab, setTab] = useState<AdminTab>("theme");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -1044,6 +1049,9 @@ export function StoreAdminConsole({
           <StoreEcommerceAdminTab
             store={store}
             setStore={setStore}
+            orders={orders}
+            setOrders={setOrders}
+            orderEngine={orderEngine}
             basePath={basePath}
             flash={flash}
             setError={setError}

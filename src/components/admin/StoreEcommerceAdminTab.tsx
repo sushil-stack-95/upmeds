@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type {
+  EcommerceOrder,
   EcommerceOrderStatus,
   EcommercePaymentConfig,
   TenantStore,
@@ -35,12 +36,18 @@ const DEFAULT_CFG: EcommercePaymentConfig = {
 export function StoreEcommerceAdminTab({
   store,
   setStore,
+  orders,
+  setOrders,
+  orderEngine,
   basePath,
   flash,
   setError,
 }: {
   store: TenantStore;
   setStore: React.Dispatch<React.SetStateAction<TenantStore>>;
+  orders: EcommerceOrder[];
+  setOrders: React.Dispatch<React.SetStateAction<EcommerceOrder[]>>;
+  orderEngine: string;
   basePath: string;
   flash: (msg: string) => void;
   setError: (msg: string) => void;
@@ -80,7 +87,6 @@ export function StoreEcommerceAdminTab({
   const [prodRx, setProdRx] = useState(false);
 
   const products = store.ecommerce?.products || [];
-  const orders = store.ecommerce?.orders || [];
   const shopHref = basePath ? `${basePath}/shop` : "/shop";
 
   if (!isEnabled) {
@@ -221,16 +227,24 @@ export function StoreEcommerceAdminTab({
     }
   }
 
-  async function updateOrderStatus(orderId: string, status: EcommerceOrderStatus) {
+  async function updateOrderStatus(
+    orderId: string,
+    status: EcommerceOrderStatus,
+    actorNote?: string
+  ) {
     const res = await fetch(`/api/tenants/${encodeURIComponent(store.subdomain)}/orders`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId, status }),
+      body: JSON.stringify({ orderId, status, actorNote }),
     });
     const data = await res.json();
-    if (res.ok && data.store) {
-      setStore(data.store);
-      flash(`Order updated to ${status}.`);
+    if (res.ok && Array.isArray(data.orders)) {
+      setOrders(data.orders);
+      flash(
+        status === "ROLLED_BACK"
+          ? "Order atomically rolled back (ACID transaction + audit logged)."
+          : `Order updated to ${status}.`
+      );
     } else {
       setError(data.error || "Failed to update order status.");
     }
@@ -592,11 +606,14 @@ export function StoreEcommerceAdminTab({
 
       {/* 4. Customer Online Orders Table */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <PackageCheck className="w-4 h-4 text-brand-700" />
             <span>Customer Online Orders ({orders.length})</span>
           </h3>
+          <span className="text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">
+            ACID Engine: {orderEngine}
+          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -606,7 +623,7 @@ export function StoreEcommerceAdminTab({
                 <th className="px-4 py-3">Customer &amp; Address</th>
                 <th className="px-4 py-3">Items</th>
                 <th className="px-4 py-3">Payment &amp; Total</th>
-                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Status &amp; ACID Rollback</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -624,6 +641,12 @@ export function StoreEcommerceAdminTab({
                       <div className="text-[11px] text-slate-500">
                         {ord.createdAt.slice(0, 16).replace("T", " ")}
                       </div>
+                      {ord.events && ord.events.length > 0 && (
+                        <div className="text-[10px] text-slate-500 mt-1 font-mono">
+                          Trail:{" "}
+                          {ord.events.map((ev) => ev.toStatus).join(" → ")}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-bold text-slate-900">{ord.customerName}</div>
@@ -647,19 +670,37 @@ export function StoreEcommerceAdminTab({
                       <div className="text-[11px] text-slate-500">{ord.paymentMethod}</div>
                     </td>
                     <td className="px-4 py-3">
-                      <select
-                        value={ord.status}
-                        onChange={(e) =>
-                          updateOrderStatus(ord.id, e.target.value as EcommerceOrderStatus)
-                        }
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"
-                      >
-                        <option value="NEW">NEW</option>
-                        <option value="CONFIRMED">CONFIRMED</option>
-                        <option value="DISPATCHED">DISPATCHED</option>
-                        <option value="DELIVERED">DELIVERED</option>
-                        <option value="CANCELLED">CANCELLED</option>
-                      </select>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <select
+                          value={ord.status}
+                          onChange={(e) =>
+                            updateOrderStatus(ord.id, e.target.value as EcommerceOrderStatus)
+                          }
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"
+                        >
+                          <option value="NEW">NEW</option>
+                          <option value="CONFIRMED">CONFIRMED</option>
+                          <option value="DISPATCHED">DISPATCHED</option>
+                          <option value="DELIVERED">DELIVERED</option>
+                          <option value="CANCELLED">CANCELLED</option>
+                          <option value="ROLLED_BACK">ROLLED_BACK</option>
+                        </select>
+                        {ord.status !== "ROLLED_BACK" && ord.status !== "DELIVERED" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateOrderStatus(
+                                ord.id,
+                                "ROLLED_BACK",
+                                "Manual ACID rollback triggered by Store Admin"
+                              )
+                            }
+                            className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] cursor-pointer"
+                          >
+                            Rollback
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))

@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   DEFAULT_ECOMMERCE_CONFIG,
   getStoreBySubdomainOrDomain,
-  sanitizeStoreForAdmin,
-  updateTenantStore,
 } from "@/lib/tenantStore";
+import {
+  createOrderAtomic,
+  getOrderStorageEngineLabel,
+  listOrdersBySubdomain,
+  updateOrderStatusAtomic,
+} from "@/lib/orderStore";
 import { requireStoreOrSuperAdmin } from "@/lib/rbacAuth";
 import type {
-  EcommerceOrder,
   EcommerceOrderItem,
   EcommerceOrderStatus,
   EcommercePaymentMethod,
@@ -19,6 +22,7 @@ const VALID_STATUSES: EcommerceOrderStatus[] = [
   "DISPATCHED",
   "DELIVERED",
   "CANCELLED",
+  "ROLLED_BACK",
 ];
 
 export async function GET(
@@ -35,7 +39,11 @@ export async function GET(
     return NextResponse.json({ error: "Store not found." }, { status: 404 });
   }
 
-  return NextResponse.json({ orders: store.ecommerce?.orders || [] });
+  const orders = await listOrdersBySubdomain(store.subdomain);
+  return NextResponse.json({
+    orders,
+    engine: getOrderStorageEngineLabel(),
+  });
 }
 
 export async function POST(
@@ -147,9 +155,11 @@ export async function POST(
         : feeBase;
     const totalAmount = Math.round((subtotal + deliveryFee) * 100) / 100;
 
-    const orderNumber = `ORD-${Date.now().toString().slice(-6)}`;
-    const newOrder: EcommerceOrder = {
-      id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    const orderNumber = `ORD-${Date.now().toString().slice(-6)}-${Math.floor(10 + Math.random() * 90)}`;
+
+    const newOrder = await createOrderAtomic({
+      storeId: store.id,
+      subdomain: store.subdomain,
       orderNumber,
       customerName,
       customerPhone,
@@ -161,25 +171,7 @@ export async function POST(
       subtotal,
       deliveryFee,
       totalAmount,
-      status: "NEW",
       notes,
-      createdAt: new Date().toISOString(),
-    };
-
-    await updateTenantStore(cleanTenant, (curr) => {
-      const ecom = curr.ecommerce || {
-        paymentConfig: config,
-        products: [],
-        orders: [],
-      };
-      return {
-        ...curr,
-        ecommerce: {
-          paymentConfig: ecom.paymentConfig || config,
-          products: Array.isArray(ecom.products) ? ecom.products : [],
-          orders: [newOrder, ...(Array.isArray(ecom.orders) ? ecom.orders : [])].slice(0, 500),
-        },
-      };
     });
 
     const itemLines = orderItems
@@ -227,6 +219,7 @@ export async function POST(
         order: newOrder,
         whatsappUrl,
         paymentRedirectUrl,
+        engine: getOrderStorageEngineLabel(),
       },
       { status: 201 }
     );
@@ -267,32 +260,23 @@ export async function PATCH(
       );
     }
 
-    const updated = await updateTenantStore(cleanTenant, (store) => {
-      const ecom = store.ecommerce || {
-        paymentConfig: { ...DEFAULT_ECOMMERCE_CONFIG },
-        products: [],
-        orders: [],
-      };
-      return {
-        ...store,
-        ecommerce: {
-          paymentConfig: ecom.paymentConfig || { ...DEFAULT_ECOMMERCE_CONFIG },
-          products: Array.isArray(ecom.products) ? ecom.products : [],
-          orders: (Array.isArray(ecom.orders) ? ecom.orders : []).map((ord) =>
-            ord.id === orderId
-              ? {
-                  ...ord,
-                  status,
-                  paymentRef:
-                    typeof body.paymentRef === "string" ? body.paymentRef.trim() : ord.paymentRef,
-                }
-              : ord
-          ),
-        },
-      };
+    const updatedOrder = await updateOrderStatusAtomic({
+      subdomain: existing.subdomain,
+      orderId,
+      status,
+      paymentRef: typeof body.paymentRef === "string" ? body.paymentRef : undefined,
+      actorRole: auth.session.role,
+      actorNote: typeof body.actorNote === "string" ? body.actorNote : undefined,
     });
 
-    return NextResponse.json({ ok: true, store: sanitizeStoreForAdmin(updated) });
+    const orders = await listOrdersBySubdomain(existing.subdomain);
+
+    return NextResponse.json({
+      ok: true,
+      order: updatedOrder,
+      orders,
+      engine: getOrderStorageEngineLabel(),
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to update order status.";
     return NextResponse.json({ error: message }, { status: 400 });

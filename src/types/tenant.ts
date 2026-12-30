@@ -165,12 +165,22 @@ export type EcommerceOrderStatus =
   | "CONFIRMED"
   | "DISPATCHED"
   | "DELIVERED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "ROLLED_BACK";
 
 export type EcommercePaymentMethod =
   | "WHATSAPP"
   | "CUSTOM_GATEWAY"
   | "PAY_ON_PICKUP";
+
+export interface EcommerceOrderEvent {
+  id: number;
+  fromStatus: string;
+  toStatus: string;
+  actorRole: string;
+  actorNote: string;
+  createdAt: string;
+}
 
 export interface EcommerceOrder {
   id: string;
@@ -187,6 +197,7 @@ export interface EcommerceOrder {
   totalAmount: number;
   status: EcommerceOrderStatus;
   notes?: string;
+  events?: EcommerceOrderEvent[];
   createdAt: string;
 }
 
