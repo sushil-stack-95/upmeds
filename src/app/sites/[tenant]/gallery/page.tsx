@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Image as ImageIcon, MapPin } from "lucide-react";
 import { getStoreBySubdomainOrDomain, toPublicTenantStore } from "@/lib/tenantStore";
 import { getTenantBasePath } from "@/lib/requestHost";
+import { resolveGalleryImage } from "@/config/themes";
 import { TenantShell } from "@/components/tenant/TenantShell";
 import { TenantContactBox } from "@/components/tenant/TenantContactBox";
 
@@ -36,7 +37,9 @@ export default async function TenantGalleryPage({
   const publicStore = toPublicTenantStore(store);
   const basePath = await getTenantBasePath(store.subdomain);
   const homeHref = basePath || "/";
-  const { primaryColor } = publicStore.theme;
+  const { primaryColor, template } = publicStore.theme;
+  const isHospital =
+    template === "hospital-care" || publicStore.billing.planType === "HOSPITAL_PHARMACY";
 
   return (
     <TenantShell store={publicStore} basePath={basePath} activePage="gallery">
@@ -54,20 +57,30 @@ export default async function TenantGalleryPage({
           </h1>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {publicStore.gallery.map((g) => (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {publicStore.gallery.map((g, idx) => (
             <div
               key={g.id}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-2"
+              className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col"
             >
-              <div
-                style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
-                className="w-10 h-10 rounded-xl flex items-center justify-center"
-              >
-                <ImageIcon className="w-5 h-5" />
+              <div className="aspect-[16/10] w-full bg-slate-100 relative overflow-hidden">
+                <img
+                  src={resolveGalleryImage(g.imageUrl, idx, isHospital)}
+                  alt={g.title}
+                  className="w-full h-full object-cover"
+                />
+                <span
+                  style={{ backgroundColor: primaryColor }}
+                  className="absolute top-3 left-3 inline-flex items-center gap-1 text-[11px] font-bold text-white px-2.5 py-1 rounded-full shadow"
+                >
+                  <ImageIcon className="w-3 h-3" />
+                  <span>Verified Photo</span>
+                </span>
               </div>
-              <div className="font-bold text-base text-slate-900">{g.title}</div>
-              <div className="text-xs text-slate-600">{g.caption}</div>
+              <div className="p-5 space-y-1.5">
+                <div className="font-bold text-base text-slate-900">{g.title}</div>
+                <div className="text-xs text-slate-600">{g.caption}</div>
+              </div>
             </div>
           ))}
         </div>

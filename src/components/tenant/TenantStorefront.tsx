@@ -16,6 +16,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { PublicTenantStore } from "@/types/tenant";
+import { resolveGalleryImage } from "@/config/themes";
 import { TenantContactBox } from "@/components/tenant/TenantContactBox";
 import { TenantShell } from "@/components/tenant/TenantShell";
 import { TenantShopView } from "@/components/tenant/TenantShopView";
@@ -306,7 +307,7 @@ export function TenantStorefront({
         {/* Gallery Preview + Address & Contact Grid */}
         <section className="grid lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-6 space-y-5">
-            {!isClassic && previewGallery.length > 0 && (
+            {previewGallery.length > 0 && (
               <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-extrabold text-slate-900 text-lg">
@@ -317,25 +318,36 @@ export function TenantStorefront({
                     style={{ color: primaryColor }}
                     className="inline-flex items-center gap-1 text-xs font-extrabold hover:underline"
                   >
-                    <span>View More ({store.gallery.length})</span>
+                    <span>View All Photos ({store.gallery.length})</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {previewGallery.map((g) => (
-                    <div
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {previewGallery.map((g, idx) => (
+                    <Link
                       key={g.id}
-                      className="rounded-xl p-4 border border-slate-200 bg-slate-50 space-y-1"
+                      href={linkTo("gallery")}
+                      className="group rounded-xl overflow-hidden border border-slate-200 bg-slate-50 hover:border-slate-400 transition flex flex-col"
                     >
-                      <div
-                        style={{ color: primaryColor }}
-                        className="text-xs font-extrabold uppercase tracking-wide"
-                      >
-                        Verified Photo Slot
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-slate-200 relative">
+                        <img
+                          src={resolveGalleryImage(g.imageUrl, idx, isHospital)}
+                          alt={g.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                        />
+                        <span
+                          style={{ backgroundColor: primaryColor }}
+                          className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wide text-white px-2 py-0.5 rounded-full shadow-sm"
+                        >
+                          Verified Photo
+                        </span>
                       </div>
-                      <div className="font-bold text-sm text-slate-900">{g.title}</div>
-                      <div className="text-xs text-slate-500">{g.caption}</div>
-                    </div>
+                      <div className="p-3.5 space-y-1">
+                        <div className="font-bold text-sm text-slate-900">{g.title}</div>
+                        <div className="text-xs text-slate-500">{g.caption}</div>
+                      </div>
+                    </Link>
                   ))}
                 </div>
               </div>

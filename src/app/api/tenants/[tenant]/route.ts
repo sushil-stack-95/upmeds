@@ -124,6 +124,26 @@ export async function PATCH(
           ? { ...store.pharmacist, ...body.pharmacist }
           : store.pharmacist,
         location: body.location ? { ...store.location, ...body.location } : store.location,
+        gallery: Array.isArray(body.gallery)
+          ? body.gallery
+              .filter((g: { title?: unknown }) => String(g?.title || "").trim().length > 0)
+              .slice(0, 12)
+              .map((g: { id?: unknown; title?: unknown; caption?: unknown; imageUrl?: unknown }, idx: number) => {
+                const rawUrl = String(g.imageUrl || "").trim();
+                const safeUrl =
+                  rawUrl.startsWith("/") ||
+                  rawUrl.startsWith("https://") ||
+                  rawUrl.startsWith("http://")
+                    ? rawUrl
+                    : "";
+                return {
+                  id: String(g.id || `gal_${Date.now()}_${idx}`),
+                  title: String(g.title || "").trim(),
+                  caption: String(g.caption || "").trim(),
+                  imageUrl: safeUrl,
+                };
+              })
+          : store.gallery,
         theme: body.theme ? { ...store.theme, ...body.theme } : store.theme,
         billing: nextBilling,
         ecommerce: nextEcom,

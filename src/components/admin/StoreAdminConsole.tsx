@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import type { PaymentRecord, TenantStore, ThemeTemplate } from "@/types/tenant";
 import type { UserRole } from "@/lib/rbacAuth";
-import { THEME_PRESETS } from "@/config/themes";
+import { GALLERY_PRESET_IMAGES, resolveGalleryImage, THEME_PRESETS } from "@/config/themes";
 import { StoreEcommerceAdminTab } from "@/components/admin/StoreEcommerceAdminTab";
 
 type AdminTab = "theme" | "brands" | "arrivals" | "doctors" | "shop" | "inquiries" | "payments";
@@ -55,6 +55,10 @@ export function StoreAdminConsole({
   const [pharmacistName, setPharmacistName] = useState(store.pharmacist.name);
   const [pharmacistRegNo, setPharmacistRegNo] = useState(store.pharmacist.regNo);
   const [address, setAddress] = useState(store.location.address);
+  const [galleryItems, setGalleryItems] = useState(store.gallery || []);
+  const [galTitle, setGalTitle] = useState("");
+  const [galCaption, setGalCaption] = useState("");
+  const [galImageUrl, setGalImageUrl] = useState(GALLERY_PRESET_IMAGES[0].url);
 
   // Single Brand form
   const [brandName, setBrandName] = useState("");
@@ -102,6 +106,7 @@ export function StoreAdminConsole({
           owner: { ...store.owner, name: ownerName },
           pharmacist: { ...store.pharmacist, name: pharmacistName, regNo: pharmacistRegNo },
           location: { ...store.location, address },
+          gallery: galleryItems,
           theme: { template, primaryColor, accentColor, surfaceMode, tagline },
         }),
       });
@@ -546,6 +551,112 @@ export function StoreAdminConsole({
                   onChange={(e) => setAddress(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                 />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    Store &amp; Facility Gallery Photos ({galleryItems.length})
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Add custom image URLs or pick verified pharmacy presets shown on homepage &amp; /gallery.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {galleryItems.map((g, idx) => (
+                  <div
+                    key={g.id}
+                    className="rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col justify-between"
+                  >
+                    <img
+                      src={resolveGalleryImage(g.imageUrl, idx, template === "hospital-care")}
+                      alt={g.title}
+                      className="w-full h-24 object-cover"
+                    />
+                    <div className="p-2.5 flex items-start justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 truncate">{g.title}</div>
+                        <div className="text-[11px] text-slate-500 truncate">{g.caption}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGalleryItems((prev) => prev.filter((item) => item.id !== g.id))
+                        }
+                        aria-label={`Remove ${g.title}`}
+                        className="text-rose-600 hover:text-rose-800 shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <input
+                  type="text"
+                  value={galTitle}
+                  onChange={(e) => setGalTitle(e.target.value)}
+                  placeholder="Photo Title (e.g. Front Counter)"
+                  className="px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                />
+                <input
+                  type="text"
+                  value={galCaption}
+                  onChange={(e) => setGalCaption(e.target.value)}
+                  placeholder="Short Caption"
+                  className="px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                />
+                <input
+                  type="text"
+                  value={galImageUrl}
+                  onChange={(e) => setGalImageUrl(e.target.value)}
+                  placeholder="Image URL or /gallery/..."
+                  className="px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                />
+                <div className="flex gap-2">
+                  <select
+                    value={
+                      GALLERY_PRESET_IMAGES.some((p) => p.url === galImageUrl) ? galImageUrl : ""
+                    }
+                    onChange={(e) => {
+                      if (e.target.value) setGalImageUrl(e.target.value);
+                    }}
+                    className="flex-1 px-2 py-2 rounded-lg border border-slate-300 bg-white"
+                  >
+                    <option value="">Preset Photo...</option>
+                    {GALLERY_PRESET_IMAGES.map((p) => (
+                      <option key={p.url} value={p.url}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!galTitle.trim()) return;
+                      setGalleryItems((prev) => [
+                        ...prev,
+                        {
+                          id: `gal_${Date.now()}`,
+                          title: galTitle.trim(),
+                          caption: galCaption.trim(),
+                          imageUrl: galImageUrl.trim(),
+                        },
+                      ]);
+                      setGalTitle("");
+                      setGalCaption("");
+                    }}
+                    className="px-3 py-2 rounded-lg bg-slate-900 text-white font-bold cursor-pointer shrink-0"
+                  >
+                    + Add
+                  </button>
+                </div>
               </div>
             </div>
 

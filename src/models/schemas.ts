@@ -89,7 +89,7 @@ const StoreSchema = new Schema(
       address: String,
       googleMapUrl: String,
     },
-    gallery: [{ id: String, title: String, caption: String }],
+    gallery: [{ id: String, title: String, caption: String, imageUrl: String }],
     latestStock: {
       fileName: String,
       updatedAt: String,

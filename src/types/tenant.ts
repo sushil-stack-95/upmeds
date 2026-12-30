@@ -232,6 +232,7 @@ export interface TenantStore {
     id: string;
     title: string;
     caption: string;
+    imageUrl?: string;
   }[];
   latestStock: {
     fileName: string;

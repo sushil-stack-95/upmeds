@@ -40,9 +40,24 @@ const SEED_STORES: TenantStore[] = [
       googleMapUrl: "https://maps.google.com/?q=Aminabad+Lucknow+Uttar+Pradesh",
     },
     gallery: [
-      { id: "g1", title: "Billing & Dispensing Counter", caption: "QR Code displayed at front billing desk" },
-      { id: "g2", title: "Cold-Chain Insulin Fridge (2°C–8°C)", caption: "Digital temperature log monitored daily" },
-      { id: "g3", title: "Organized Schedule H1 & General Racks", caption: "Batch & expiry FIFO arrangement" },
+      {
+        id: "g1",
+        title: "Billing & Dispensing Counter",
+        caption: "QR Code displayed at front billing desk",
+        imageUrl: "/gallery/pharmacy-counter.jpg",
+      },
+      {
+        id: "g2",
+        title: "Cold-Chain Insulin Fridge (2°C–8°C)",
+        caption: "Digital temperature log monitored daily",
+        imageUrl: "/gallery/cold-chain-fridge.jpg",
+      },
+      {
+        id: "g3",
+        title: "Organized Schedule H1 & General Racks",
+        caption: "Batch & expiry FIFO arrangement",
+        imageUrl: "/gallery/medicine-racks.jpg",
+      },
     ],
     latestStock: {
       fileName: "sharma-weekly-stock-dec-2026.xlsx",
@@ -251,7 +266,18 @@ const SEED_STORES: TenantStore[] = [
       googleMapUrl: "https://maps.google.com/?q=Katra+Prayagraj+Uttar+Pradesh",
     },
     gallery: [
-      { id: "vg1", title: "Store Front & License Board", caption: "Visible UP FSDA Drug License display" },
+      {
+        id: "vg1",
+        title: "Store Front & License Board",
+        caption: "Visible UP FSDA Drug License display",
+        imageUrl: "/gallery/pharmacy-counter.jpg",
+      },
+      {
+        id: "vg2",
+        title: "Organized Medicine Shelves",
+        caption: "Batch-tracked authentic stock",
+        imageUrl: "/gallery/medicine-racks.jpg",
+      },
     ],
     latestStock: {
       fileName: "verma-weekly-stock.csv",
@@ -334,8 +360,24 @@ const SEED_STORES: TenantStore[] = [
       googleMapUrl: "https://maps.google.com/?q=Birhana+Road+Kanpur+Uttar+Pradesh",
     },
     gallery: [
-      { id: "wg1", title: "AC Wholesale Godown", caption: "3-month stock batch traceability" },
-      { id: "wg2", title: "B2B Dispatch Desk", caption: "Same-day supply across Kanpur & nearby districts" },
+      {
+        id: "wg1",
+        title: "AC Wholesale Godown",
+        caption: "3-month stock batch traceability",
+        imageUrl: "/gallery/medicine-racks.jpg",
+      },
+      {
+        id: "wg2",
+        title: "B2B Dispatch Desk",
+        caption: "Same-day supply across Kanpur & nearby districts",
+        imageUrl: "/gallery/pharmacy-counter.jpg",
+      },
+      {
+        id: "wg3",
+        title: "2°C–8°C Biological Cold Storage",
+        caption: "Temp-monitored wholesale insulin & vaccine bank",
+        imageUrl: "/gallery/cold-chain-fridge.jpg",
+      },
     ],
     latestStock: {
       fileName: "birhana-wholesale-master-sku.xlsx",
@@ -431,8 +473,24 @@ const SEED_STORES: TenantStore[] = [
       googleMapUrl: "https://maps.google.com/?q=Lanka+BHU+Varanasi+Uttar+Pradesh",
     },
     gallery: [
-      { id: "hg1", title: "24x7 IPD & Emergency Pharmacy Counter", caption: "PTR & PTC transparency table verified" },
-      { id: "hg2", title: "OPD Consultation Wing", caption: "Multi-specialty OPD & ICU care" },
+      {
+        id: "hg1",
+        title: "24x7 IPD & Emergency Pharmacy Counter",
+        caption: "PTR & PTC transparency table verified",
+        imageUrl: "/gallery/hospital-pharmacy.jpg",
+      },
+      {
+        id: "hg2",
+        title: "Cold-Chain ICU Injectables Storage",
+        caption: "Digital 2°C–8°C critical care inventory",
+        imageUrl: "/gallery/cold-chain-fridge.jpg",
+      },
+      {
+        id: "hg3",
+        title: "Hospital Central Medicine Racks",
+        caption: "Multi-specialty OPD & IPD stock",
+        imageUrl: "/gallery/medicine-racks.jpg",
+      },
     ],
     latestStock: {
       fileName: "jeevandhara-hospital-ptr-ptc.xlsx",
@@ -781,9 +839,19 @@ export async function createTenantStore(input: {
     },
     gallery: [
       {
-        id: `gal_${Date.now()}`,
+        id: `gal_${Date.now()}_1`,
         title: "Main Dispensing Counter",
         caption: "UP FSDA QR Code & Drug License display",
+        imageUrl:
+          input.planType === "HOSPITAL_PHARMACY"
+            ? "/gallery/hospital-pharmacy.jpg"
+            : "/gallery/pharmacy-counter.jpg",
+      },
+      {
+        id: `gal_${Date.now()}_2`,
+        title: "Organized Medicine Shelves",
+        caption: "Batch & expiry FIFO stocked pharmacy racks",
+        imageUrl: "/gallery/medicine-racks.jpg",
       },
     ],
     latestStock: {

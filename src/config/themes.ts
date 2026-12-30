@@ -69,3 +69,35 @@ export const THEME_PRESETS: {
   { id: "emerald", name: "Care Emerald", primaryColor: "#047857", accentColor: "#0d9488", surfaceMode: "light" },
   { id: "indigo", name: "Metro Indigo", primaryColor: "#3730a3", accentColor: "#0891b2", surfaceMode: "light" },
 ];
+
+export const GALLERY_PRESET_IMAGES = [
+  { label: "Pharmacy Dispensing Counter", url: "/gallery/pharmacy-counter.jpg" },
+  { label: "Cold-Chain Insulin Fridge (2°C–8°C)", url: "/gallery/cold-chain-fridge.jpg" },
+  { label: "Organized Medicine Racks", url: "/gallery/medicine-racks.jpg" },
+  { label: "24x7 Hospital OPD/IPD Pharmacy", url: "/gallery/hospital-pharmacy.jpg" },
+];
+
+export function resolveGalleryImage(
+  imageUrl: string | undefined,
+  index: number,
+  isHospital = false
+): string {
+  const trimmed = (imageUrl || "").trim();
+  if (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://")
+  ) {
+    return trimmed.replace(/\/gallery\/([^.]+)\.png$/, "/gallery/$1.jpg");
+  }
+  if (isHospital && index === 0) {
+    return "/gallery/hospital-pharmacy.jpg";
+  }
+  const fallbacks = [
+    "/gallery/pharmacy-counter.jpg",
+    "/gallery/cold-chain-fridge.jpg",
+    "/gallery/medicine-racks.jpg",
+    "/gallery/hospital-pharmacy.jpg",
+  ];
+  return fallbacks[index % fallbacks.length];
+}
