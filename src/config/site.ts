@@ -2,9 +2,9 @@ export const siteConfig = {
   name: "upmeds.in",
   brandTitle: "upmeds.in — UP FSDA Compliant Medical Store & Hospital Pharmacy Websites",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://upmeds.in",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999",
-  supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 99999 99999",
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@upmeds.in",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918004877065",
+  supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 8004877065",
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@upmeds.in",
   circularCode: "FSDA/OC/2026-27/3208",
   circularDate: "October 1, 2026",
   officialPortals: [
