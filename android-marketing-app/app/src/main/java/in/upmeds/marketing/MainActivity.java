@@ -30,7 +30,7 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
 
-    private static final String START_URL = "https://upmeds.in/marketing";
+    private static final String START_URL = "https://upmeds.in/marketing/app";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final int CAMERA_PERMISSION_REQUEST_CODE = 1002;
 
@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setUserAgentString(settings.getUserAgentString() + " UpmedsFieldApp/1.1");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -270,6 +271,18 @@ public class MainActivity extends Activity {
         layout.addView(subtitle);
         layout.addView(retryBtn);
         return layout;
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        CookieManager.getInstance().flush();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        CookieManager.getInstance().flush();
     }
 
     @Override

@@ -42,11 +42,13 @@ export async function POST(req: NextRequest) {
       { ok: true, member },
       { status: mode === "register" ? 201 : 200 }
     );
+    const oneYearSeconds = 60 * 60 * 24 * 365;
     res.cookies.set(MARKETING_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 14, // 14 days
+      maxAge: oneYearSeconds,
+      expires: new Date(Date.now() + oneYearSeconds * 1000),
     });
     return res;
   } catch (err) {

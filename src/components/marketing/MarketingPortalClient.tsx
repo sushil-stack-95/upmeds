@@ -37,10 +37,12 @@ export function MarketingPortalClient({
   initialMember,
   initialVisits,
   initialReferrals,
+  isMobileApp = false,
 }: {
   initialMember: PublicMarketingMember | null;
   initialVisits: MarketingVisit[];
   initialReferrals: ReferredStoreItem[];
+  isMobileApp?: boolean;
 }) {
   const [member, setMember] = useState<PublicMarketingMember | null>(initialMember);
   const [visits, setVisits] = useState<MarketingVisit[]>(initialVisits);
@@ -233,73 +235,83 @@ export function MarketingPortalClient({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="bg-slatebrand text-white border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 bg-slatebrand text-white border-b border-slate-800 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-14 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-xl bg-brand-700 flex items-center justify-center font-extrabold shrink-0">
               <ClipboardList className="w-5 h-5" />
             </span>
             <div className="min-w-0">
               <h1 className="font-extrabold text-sm sm:text-base truncate">
-                upmeds.in — Field Marketing &amp; Daily Visits
+                {isMobileApp ? "upmeds Field App" : "upmeds.in — Field Marketing & Daily Visits"}
               </h1>
-              <div className="text-[11px] text-slate-400">
-                Daily Shop Search, Customer Info, Dukan Photo &amp; Reference Tracking
+              <div className="text-[11px] text-slate-400 truncate">
+                {isMobileApp && member
+                  ? `${member.name} • Ref: ${member.referralCode}`
+                  : "Daily Shop Search, Customer Info, Dukan Photo & Reference Tracking"}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href="/downloads/upmeds-marketing-field.apk"
-              download="upmeds-marketing-field.apk"
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Android APK</span>
-            </a>
-            <Link
-              href="/"
-              className="text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
-            >
-              Main Site
-            </Link>
-            {member && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+          {!isMobileApp && (
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/downloads/upmeds-marketing-field.apk"
+                download="upmeds-marketing-field.apk"
+                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Logout</span>
-              </button>
-            )}
-          </div>
+                <Download className="w-3.5 h-3.5" />
+                <span>Android APK</span>
+              </a>
+              <Link
+                href="/"
+                className="text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+              >
+                Main Site
+              </Link>
+              {member && (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Logout</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 text-xs sm:text-sm text-emerald-950">
-            <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-              <Smartphone className="w-4 h-4" />
-            </span>
-            <div>
-              <div className="font-extrabold">upmeds Field App (.APK) — Android Mobile Installer</div>
-              <div className="text-xs text-emerald-800">
-                Marketing team ke phone par install karein — live Shop Photo camera capture aur daily customer visit entry ke liye.
+      <main
+        className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 ${
+          isMobileApp && member ? "pb-24" : "py-8 space-y-6"
+        }`}
+      >
+        {!isMobileApp && (
+          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-xs sm:text-sm text-emerald-950">
+              <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <Smartphone className="w-4 h-4" />
+              </span>
+              <div>
+                <div className="font-extrabold">upmeds Field App (.APK) — Android Mobile Installer</div>
+                <div className="text-xs text-emerald-800">
+                  Marketing team ke phone par install karein — live Shop Photo camera capture aur daily customer visit entry ke liye.
+                </div>
               </div>
             </div>
+            <a
+              href="/downloads/upmeds-marketing-field.apk"
+              download="upmeds-marketing-field.apk"
+              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download APK (v1.1.0)</span>
+            </a>
           </div>
-          <a
-            href="/downloads/upmeds-marketing-field.apk"
-            download="upmeds-marketing-field.apk"
-            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download APK (v1.0.0)</span>
-          </a>
-        </div>
+        )}
         {error && (
           <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm font-semibold text-rose-800">
             {error}
@@ -495,45 +507,47 @@ export function MarketingPortalClient({
               </div>
             </div>
 
-            {/* App Tab Bar */}
-            <div className="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
-              <button
-                type="button"
-                onClick={() => setAppTab("add")}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                  appTab === "add"
-                    ? "bg-brand-700 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Visit</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAppTab("visits")}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                  appTab === "visits"
-                    ? "bg-brand-700 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                <ClipboardList className="w-4 h-4" />
-                <span>Visits ({visits.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAppTab("referrals")}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                  appTab === "referrals"
-                    ? "bg-brand-700 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                <Award className="w-4 h-4" />
-                <span>Referrals ({referrals.length})</span>
-              </button>
-            </div>
+            {/* App Tab Bar (Hidden in Mobile App mode where sticky bottom nav is shown) */}
+            {!isMobileApp && (
+              <div className="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => setAppTab("add")}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                    appTab === "add"
+                      ? "bg-brand-700 text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Visit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAppTab("visits")}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                    appTab === "visits"
+                      ? "bg-brand-700 text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <ClipboardList className="w-4 h-4" />
+                  <span>Visits ({visits.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAppTab("referrals")}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                    appTab === "referrals"
+                      ? "bg-brand-700 text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <Award className="w-4 h-4" />
+                  <span>Referrals ({referrals.length})</span>
+                </button>
+              </div>
+            )}
 
             {/* Daily Customer Visit Form */}
             {appTab === "add" && (
@@ -856,6 +870,45 @@ export function MarketingPortalClient({
           </>
         )}
       </main>
+
+      {/* Sticky Native-Feel Bottom Navigation Bar inside Android APK */}
+      {isMobileApp && member && (
+        <nav
+          aria-label="Field App Bottom Navigation"
+          className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 shadow-lg grid grid-cols-3 text-xs font-bold"
+        >
+          <button
+            type="button"
+            onClick={() => setAppTab("add")}
+            className={`py-3 flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+              appTab === "add" ? "text-brand-700 bg-brand-50/70" : "text-slate-500"
+            }`}
+          >
+            <Plus className="w-5 h-5" />
+            <span>New Visit</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAppTab("visits")}
+            className={`py-3 flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+              appTab === "visits" ? "text-brand-700 bg-brand-50/70" : "text-slate-500"
+            }`}
+          >
+            <ClipboardList className="w-5 h-5" />
+            <span>Visits ({visits.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAppTab("referrals")}
+            className={`py-3 flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+              appTab === "referrals" ? "text-brand-700 bg-brand-50/70" : "text-slate-500"
+            }`}
+          >
+            <Award className="w-5 h-5" />
+            <span>Referrals ({referrals.length})</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
