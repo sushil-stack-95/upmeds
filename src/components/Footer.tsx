@@ -8,6 +8,7 @@ import { copy } from "@/data/translations";
 import { siteConfig, getWhatsAppUrl } from "@/config/site";
 import { upCities } from "@/data/cities";
 import { VisitCounterBadge } from "@/components/VisitCounterBadge";
+import { EcosystemPromoStrip } from "@/components/EcosystemShowcase";
 
 export function Footer() {
   const { lang } = useAppContext();
@@ -54,6 +55,11 @@ export function Footer() {
                 <li>
                   <Link href="/doctor-portfolio" className="hover:text-white transition">
                     {lang === "hi" ? "डॉक्टर पोर्टफोलियो प्लान" : "Doctor Portfolio Website"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/about" className="hover:text-white transition">
+                    {lang === "hi" ? "हमारे बारे में व अन्य वेबसाइट्स" : "About Creator & Network"}
                   </Link>
                 </li>
                 <li>
@@ -134,6 +140,8 @@ export function Footer() {
               </div>
             </div>
           </div>
+
+          <EcosystemPromoStrip dark={true} />
 
           <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
             <span>

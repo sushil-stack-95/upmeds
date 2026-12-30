@@ -19,6 +19,7 @@ import { getWhatsAppUrl } from "@/config/site";
 import { InteractiveDemo } from "@/components/InteractiveDemo";
 import { PricingSection } from "@/components/PricingSection";
 import { ContactForm } from "@/components/ContactForm";
+import { HomeEcosystemSection } from "@/components/EcosystemShowcase";
 
 const featureIcons = [ImageIcon, FileSpreadsheet, Search, ShieldAlert, MapPin, QrCode];
 
@@ -293,6 +294,9 @@ export function HomePortal() {
           </div>
         </div>
       </section>
+
+      {/* ===================== ABOUT CREATOR & ECOSYSTEM PROMO ===================== */}
+      <HomeEcosystemSection />
 
       {/* ===================== CONTACT FORM ===================== */}
       <ContactForm />

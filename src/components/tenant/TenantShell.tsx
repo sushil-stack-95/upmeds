@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Building2, Phone, QrCode, Settings, Stethoscope } from "lucide-react";
 import type { PublicTenantStore } from "@/types/tenant";
 import { VisitCounterBadge } from "@/components/VisitCounterBadge";
+import { EcosystemPromoStrip } from "@/components/EcosystemShowcase";
 
 const SURFACE_BG: Record<PublicTenantStore["theme"]["surfaceMode"], string> = {
   light: "bg-slate-50",
@@ -194,34 +195,37 @@ export function TenantShell({
       <div className="flex-1">{children}</div>
 
       <footer className="bg-slate-900 text-slate-300 py-8 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs">
-          <div>
-            <strong className="text-white">{store.storeName}</strong> &bull;{" "}
-            {isDoctorPortfolio
-              ? `Reg: ${store.doctorPortfolio?.registrationNo || store.drugLicenseNo}`
-              : `DL: ${store.drugLicenseNo}`}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div>
+              <strong className="text-white">{store.storeName}</strong> &bull;{" "}
+              {isDoctorPortfolio
+                ? `Reg: ${store.doctorPortfolio?.registrationNo || store.drugLicenseNo}`
+                : `DL: ${store.drugLicenseNo}`}
+            </div>
+            <VisitCounterBadge
+              siteKey={`tenant:${store.subdomain}`}
+              label="Website Visits"
+            />
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href={linkTo("stock")} className="hover:text-white underline">
+                Medicine Stock
+              </Link>
+              <Link href={linkTo("gallery")} className="hover:text-white underline">
+                Gallery &amp; Map
+              </Link>
+              <Link href={linkTo("qr")} className="hover:text-white underline">
+                Printable A4 QR
+              </Link>
+              <Link href={linkTo("admin")} className="hover:text-white underline">
+                Store Admin
+              </Link>
+              <Link href="https://upmeds.in" className="text-teal-400 hover:text-teal-300 font-semibold">
+                Powered by upmeds.in
+              </Link>
+            </div>
           </div>
-          <VisitCounterBadge
-            siteKey={`tenant:${store.subdomain}`}
-            label="Website Visits"
-          />
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href={linkTo("stock")} className="hover:text-white underline">
-              Medicine Stock
-            </Link>
-            <Link href={linkTo("gallery")} className="hover:text-white underline">
-              Gallery &amp; Map
-            </Link>
-            <Link href={linkTo("qr")} className="hover:text-white underline">
-              Printable A4 QR
-            </Link>
-            <Link href={linkTo("admin")} className="hover:text-white underline">
-              Store Admin
-            </Link>
-            <Link href="https://upmeds.in" className="text-teal-400 hover:text-teal-300 font-semibold">
-              Powered by upmeds.in
-            </Link>
-          </div>
+          <EcosystemPromoStrip dark={true} />
         </div>
       </footer>
     </div>
