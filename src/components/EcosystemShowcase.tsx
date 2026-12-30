@@ -18,6 +18,7 @@ import {
   ecosystemProjects,
   type EcosystemCategory,
 } from "@/data/ecosystem";
+import { AdSenseSlot } from "@/components/AdSenseSlot";
 
 const CATEGORIES: ("ALL" | EcosystemCategory)[] = [
   "ALL",
@@ -136,6 +137,7 @@ export function EcosystemShowcase() {
 
       {/* Other Live Websites & Partner Network */}
       <section className="py-14 bg-slate-50">
+        <AdSenseSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ABOUT} format="horizontal" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
