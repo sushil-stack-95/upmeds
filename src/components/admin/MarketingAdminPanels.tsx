@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Download, KeyRound, Phone, Search, UserPlus } from "lucide-react";
+import { Download, KeyRound, Phone, Search, Smartphone, UserPlus } from "lucide-react";
 import type {
   MarketingVisit,
   PublicMarketingMember,
@@ -118,6 +118,28 @@ export function MarketingTeamPanel({
           {error}
         </div>
       )}
+
+      <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 text-xs text-emerald-950">
+          <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <Smartphone className="w-4 h-4" />
+          </span>
+          <div>
+            <div className="font-extrabold">Share Field Marketing Android App (.APK) with Team</div>
+            <div className="text-emerald-800">
+              Direct APK URL: <code>https://upmeds.in/downloads/upmeds-marketing-field.apk</code>
+            </div>
+          </div>
+        </div>
+        <a
+          href="/downloads/upmeds-marketing-field.apk"
+          download="upmeds-marketing-field.apk"
+          className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm"
+        >
+          <Download className="w-4 h-4" />
+          <span>Download Field App APK</span>
+        </a>
+      </div>
 
       <form
         onSubmit={handleAddMember}

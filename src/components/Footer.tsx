@@ -67,6 +67,15 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <a
+                    href="/downloads/upmeds-marketing-field.apk"
+                    download="upmeds-marketing-field.apk"
+                    className="hover:text-emerald-400 transition"
+                  >
+                    {lang === "hi" ? "फील्ड ऐप डाउनलोड (.APK)" : "Download Field App (.APK)"}
+                  </a>
+                </li>
+                <li>
                   <Link href="/super-admin" className="hover:text-brand-500 transition">
                     {lang === "hi" ? "सुपर एडमिन" : "Super Admin"}
                   </Link>

@@ -30,14 +30,14 @@ async function saveShopPhoto(file: File): Promise<string> {
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const fileName = `shop_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "marketing");
+  const uploadDir = path.join(process.cwd(), "data", "uploads", "marketing");
 
   try {
     await fs.mkdir(uploadDir, { recursive: true });
     await fs.writeFile(path.join(uploadDir, fileName), buffer);
-    return `/uploads/marketing/${fileName}`;
+    return `/api/media/marketing/${fileName}`;
   } catch {
-    // Fallback to inline data URI if public/ is read-only
+    // Fallback to inline data URI if data/ is read-only
     return `data:${file.type};base64,${buffer.toString("base64")}`;
   }
 }

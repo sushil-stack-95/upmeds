@@ -8,11 +8,13 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
+  Download,
   ExternalLink,
   LogOut,
   Phone,
   Plus,
   Search,
+  Smartphone,
   UserPlus,
 } from "lucide-react";
 import type {
@@ -247,7 +249,15 @@ export function MarketingPortalClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/downloads/upmeds-marketing-field.apk"
+              download="upmeds-marketing-field.apk"
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Android APK</span>
+            </a>
             <Link
               href="/"
               className="text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
@@ -269,6 +279,27 @@ export function MarketingPortalClient({
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-xs sm:text-sm text-emerald-950">
+            <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <Smartphone className="w-4 h-4" />
+            </span>
+            <div>
+              <div className="font-extrabold">upmeds Field App (.APK) — Android Mobile Installer</div>
+              <div className="text-xs text-emerald-800">
+                Marketing team ke phone par install karein — live Shop Photo camera capture aur daily customer visit entry ke liye.
+              </div>
+            </div>
+          </div>
+          <a
+            href="/downloads/upmeds-marketing-field.apk"
+            download="upmeds-marketing-field.apk"
+            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition"
+          >
+            <Download className="w-4 h-4" />
+            <span>Download APK (v1.0.0)</span>
+          </a>
+        </div>
         {error && (
           <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs sm:text-sm font-semibold text-rose-800">
             {error}

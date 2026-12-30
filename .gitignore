@@ -28,3 +28,10 @@ yarn-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# android field app build artifacts & signing keys
+/android-marketing-app/.gradle/
+/android-marketing-app/app/build/
+/android-marketing-app/local.properties
+*.jks
+*.keystore
