@@ -11,7 +11,7 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
   const t = copy[lang];
 
   return (
-    <section id="pricing" className="py-16 sm:py-20 bg-slate-50">
+    <section id="pricing" className="scroll-mt-20 py-16 sm:py-20 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {showHeader && (
           <div className="text-center max-w-3xl mx-auto mb-12">
@@ -158,7 +158,40 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
               {t.cmpNeg}
             </span>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Stacked Cards (No Horizontal Clipping) */}
+          <div className="md:hidden divide-y divide-slate-200">
+            {diyComparisonRows.map((row) => (
+              <div
+                key={row.itemEn}
+                className={`p-4 space-y-2 text-xs ${row.highlight ? "bg-brand-50/70" : ""}`}
+              >
+                <div className="font-extrabold text-slatebrand">
+                  {lang === "hi" ? row.itemHi : row.itemEn}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-slate-400">
+                      {t.cmpCol2}
+                    </div>
+                    <div className={`mt-1 ${row.highlight ? "font-extrabold text-rose-700" : "text-slate-600"}`}>
+                      {lang === "hi" ? row.diyHi : row.diyEn}
+                    </div>
+                  </div>
+                  <div className="bg-brand-50 border border-brand-200 rounded-xl p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-brand-700">
+                      {t.cmpCol3}
+                    </div>
+                    <div className={`mt-1 ${row.highlight ? "font-extrabold text-brand-800" : "font-semibold text-brand-700"}`}>
+                      {lang === "hi" ? row.upmedsHi : row.upmedsEn}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Comparison Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
                 <tr>

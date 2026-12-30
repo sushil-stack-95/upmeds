@@ -159,13 +159,13 @@ export function PaymentsAdminPanel({
           </span>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs items-end">
+          <div className="min-w-0">
             <label className="block font-bold text-slate-700 mb-1">Pharmacy / Hospital *</label>
             <select
               value={subdomain}
               onChange={(e) => setSubdomain(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+              className="w-full h-9 px-3 rounded-xl border border-slate-300 bg-white truncate"
             >
               {stores.map((s) => (
                 <option key={s.id} value={s.subdomain}>

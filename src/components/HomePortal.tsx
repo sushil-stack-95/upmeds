@@ -137,7 +137,7 @@ export function HomePortal() {
       </section>
 
       {/* ===================== UP FSDA NOTICE SECTION ===================== */}
-      <section id="notice" className="py-16 sm:py-20 bg-slate-50">
+      <section id="notice" className="scroll-mt-20 py-16 sm:py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
@@ -204,7 +204,7 @@ export function HomePortal() {
       </section>
 
       {/* ===================== FEATURES SECTION ===================== */}
-      <section id="features" className="py-16 sm:py-20 bg-white border-y border-slate-200">
+      <section id="features" className="scroll-mt-20 py-16 sm:py-20 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-100 px-3 py-1 rounded-full">
@@ -248,7 +248,7 @@ export function HomePortal() {
       <PricingSection showHeader />
 
       {/* ===================== FAQ ACCORDION ===================== */}
-      <section id="faq" className="py-16 sm:py-20 bg-white border-t border-slate-200">
+      <section id="faq" className="scroll-mt-20 py-16 sm:py-20 bg-white border-t border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-100 px-3 py-1 rounded-full">

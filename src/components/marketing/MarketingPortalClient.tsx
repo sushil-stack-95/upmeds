@@ -232,15 +232,15 @@ export function MarketingPortalClient({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <header className="bg-slatebrand text-white border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-brand-700 flex items-center justify-center font-extrabold">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-brand-700 flex items-center justify-center font-extrabold shrink-0">
               <ClipboardList className="w-5 h-5" />
             </span>
-            <div>
-              <div className="font-extrabold text-sm sm:text-base">
+            <div className="min-w-0">
+              <h1 className="font-extrabold text-sm sm:text-base truncate">
                 upmeds.in — Field Marketing &amp; Daily Visits
-              </div>
+              </h1>
               <div className="text-[11px] text-slate-400">
                 Daily Shop Search, Customer Info, Dukan Photo &amp; Reference Tracking
               </div>
@@ -314,7 +314,7 @@ export function MarketingPortalClient({
               </button>
             </div>
 
-            <form onSubmit={handleAuth} className="space-y-4">
+            <form key={authTab} onSubmit={handleAuth} className="space-y-4">
               {authTab === "register" ? (
                 <>
                   <div>
@@ -325,6 +325,7 @@ export function MarketingPortalClient({
                       id="reg-name"
                       type="text"
                       required
+                      autoComplete="name"
                       value={regName}
                       onChange={(e) => setRegName(e.target.value)}
                       placeholder="Rahul Srivastava"
@@ -339,6 +340,7 @@ export function MarketingPortalClient({
                       id="reg-email"
                       type="email"
                       required
+                      autoComplete="email"
                       value={regEmail}
                       onChange={(e) => setRegEmail(e.target.value)}
                       placeholder="rahul@upmeds.in"
@@ -353,6 +355,7 @@ export function MarketingPortalClient({
                       id="reg-phone"
                       type="tel"
                       required
+                      autoComplete="tel"
                       value={regPhone}
                       onChange={(e) => setRegPhone(e.target.value)}
                       placeholder="98XXXXXXXX"
@@ -368,9 +371,10 @@ export function MarketingPortalClient({
                       type="password"
                       required
                       minLength={6}
+                      autoComplete="new-password"
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
-                      placeholder="••••••••"
+                      placeholder="Create a strong password"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
                     />
                   </div>

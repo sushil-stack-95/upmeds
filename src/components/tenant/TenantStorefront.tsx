@@ -86,16 +86,16 @@ export function TenantStorefront({
     >
       {/* Top Tenant Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div
               style={{ backgroundColor: primaryColor }}
-              className="w-10 h-10 rounded-xl text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm"
             >
               {isHospital ? <Building2 className="w-5 h-5" /> : "Rx"}
             </div>
             <div className="min-w-0">
-              <div className="font-extrabold text-slate-900 text-sm sm:text-base truncate">
+              <div className="font-extrabold text-slate-900 text-xs sm:text-base truncate">
                 {store.storeName}
               </div>
               <div className="text-[11px] font-semibold text-slate-500 truncate">
@@ -277,7 +277,13 @@ export function TenantStorefront({
                 Click any brand for details
               </span>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              className={
+                store.newArrivals.length === 1
+                  ? "grid grid-cols-1 max-w-xl gap-4"
+                  : "grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
+              }
+            >
               {store.newArrivals.map((item) => (
                 <Link
                   key={item.id}
@@ -323,7 +329,13 @@ export function TenantStorefront({
                 Doctor Personal Mobile &amp; Home Address Protected
               </span>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              className={
+                store.newArrivals.length === 1
+                  ? "grid grid-cols-1 max-w-xl gap-4"
+                  : "grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
+              }
+            >
               {store.doctors.map((doc) => (
                 <div
                   key={doc.id}
@@ -373,7 +385,7 @@ export function TenantStorefront({
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search brand, salt, or company..."
+                  placeholder="Search brand or salt..."
                   className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-slate-500"
                 />
               </div>

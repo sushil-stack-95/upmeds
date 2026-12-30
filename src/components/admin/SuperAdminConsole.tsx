@@ -203,22 +203,22 @@ export function SuperAdminConsole({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <header className="bg-slatebrand text-white border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-brand-700 flex items-center justify-center font-extrabold">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-brand-700 flex items-center justify-center font-extrabold shrink-0">
               <Building2 className="w-5 h-5" />
             </span>
-            <div>
-              <div className="font-extrabold text-sm sm:text-base">
+            <div className="min-w-0">
+              <h1 className="font-extrabold text-sm sm:text-base truncate">
                 upmeds.in — Super Admin Console
-              </div>
+              </h1>
               <div className="text-[11px] text-slate-400">
                 Multi-Subdomain, 1st Yr Server/Domain &amp; Per-Tenant Theme Manager
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/marketing"
               className="text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
@@ -231,16 +231,17 @@ export function SuperAdminConsole({
             >
               Main Portal
             </Link>
-            {section === "subdomains" && (
-              <button
-                type="button"
-                onClick={() => setShowForm((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white transition cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>{showForm ? "Close Form" : "Add New Subdomain"}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                setSection("subdomains");
+                setShowForm((v) => (section === "subdomains" ? !v : true));
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{showForm && section === "subdomains" ? "Close Form" : "Add New Subdomain"}</span>
+            </button>
           </div>
         </div>
       </header>

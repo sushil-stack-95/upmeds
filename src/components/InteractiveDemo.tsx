@@ -14,7 +14,7 @@ export function InteractiveDemo() {
   const t = copy[lang];
 
   return (
-    <section id="demo" className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
+    <section id="demo" className="scroll-mt-20 py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-8">
           <span className="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-100 px-3 py-1 rounded-full">
