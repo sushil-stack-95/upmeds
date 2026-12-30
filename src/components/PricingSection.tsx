@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Building2, Check, MapPin, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Building2, Check, ExternalLink, MapPin, Sparkles, Stethoscope } from "lucide-react";
 import { useAppContext } from "@/components/LanguageProvider";
 import { copy } from "@/data/translations";
 import {
@@ -300,6 +301,45 @@ export function PricingSection({
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* Doctor Portfolio Banner (Subdomain ₹1,000/yr vs Custom Domain) */}
+        <div className="mt-8 bg-gradient-to-r from-sky-900 to-slatebrand text-white rounded-2xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 shadow-md">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+              <Stethoscope className="w-4 h-4" />
+              <span>
+                {lang === "hi"
+                  ? "डॉक्टर पोर्टफोलियो (₹100/माह से कम में Google प्रेजेंस)"
+                  : "Doctor Portfolio Website (Under ₹100/Month)"}
+              </span>
+            </div>
+            <h3 className="text-lg sm:text-xl font-extrabold">
+              {lang === "hi"
+                ? "डॉक्टर के नाम से Subdomain (₹1,500 – ₹2,500 + ₹1,000/वर्ष) vs Custom Domain प्लान तुलना देखें"
+                : "Compare Doctor Subdomain (₹1,500 – ₹2,500 Setup + ₹1,000/yr) vs Custom Domain Plan"}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300">
+              {lang === "hi"
+                ? "लाइव डेमो (drarvind.upmeds.in) के साथ मल्टीपल डिग्री, अवार्ड, क्लिनिक टाइमिंग और 10 फोटो गैलरी।"
+                : "Includes live demo (drarvind.upmeds.in), multiple degrees, awards, clinic OPD timings & max 10 gallery photos."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/doctor-portfolio"
+              className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3 rounded-xl text-xs sm:text-sm shadow"
+            >
+              {lang === "hi" ? "Subdomain vs Custom Domain तुलना" : "Compare Doctor Plans"}
+            </Link>
+            <Link
+              href="/sites/drarvind"
+              className="inline-flex items-center gap-1.5 bg-white text-slate-900 hover:bg-slate-100 font-bold px-4 py-3 rounded-xl text-xs sm:text-sm"
+            >
+              <span>{lang === "hi" ? "लाइव डेमो" : "Live Demo"}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </div>

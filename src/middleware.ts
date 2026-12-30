@@ -7,6 +7,14 @@ const ROOT_HOSTS = new Set([
   "127.0.0.1",
 ]);
 
+function getPortfolioWildcardDomains(): string[] {
+  const raw = process.env.PORTFOLIO_WILDCARD_DOMAINS || process.env.NEXT_PUBLIC_PORTFOLIO_DOMAINS || "";
+  return raw
+    .split(",")
+    .map((d) => d.trim().toLowerCase().replace(/^www\./, ""))
+    .filter(Boolean);
+}
+
 function stripPort(hostHeader: string): string {
   return hostHeader.split(":")[0].trim().toLowerCase();
 }
@@ -28,9 +36,21 @@ export function middleware(req: NextRequest) {
 
   const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
   const host = stripPort(rawHost);
+  const cleanHost = host.replace(/^www\./, "");
+  const portfolioDomains = getPortfolioWildcardDomains();
 
   if (!host || ROOT_HOSTS.has(host)) {
     return NextResponse.next();
+  }
+
+  // Visiting a dedicated Doctor Portfolio base domain directly shows /doctor-portfolio landing page
+  if (portfolioDomains.includes(cleanHost)) {
+    if (pathname.startsWith("/doctor-portfolio") || pathname.startsWith("/sites/")) {
+      return NextResponse.next();
+    }
+    const url = req.nextUrl.clone();
+    url.pathname = pathname === "/" ? "/doctor-portfolio" : pathname;
+    return NextResponse.rewrite(url);
   }
 
   // Super Admin subdomain: admin.upmeds.in or admin.localhost
@@ -43,15 +63,20 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // Extract tenant subdomain from *.upmeds.in or *.localhost
+  // Extract tenant subdomain from *.upmeds.in, *.localhost, or any configured *.portfolioDomain
   let tenantKey: string | null = null;
   if (host.endsWith(".upmeds.in")) {
     tenantKey = host.slice(0, -".upmeds.in".length);
   } else if (host.endsWith(".localhost")) {
     tenantKey = host.slice(0, -".localhost".length);
   } else {
-    // Custom domain support (e.g. www.apnamedical.in)
-    tenantKey = host;
+    const matchedRoot = portfolioDomains.find((d) => cleanHost.endsWith(`.${d}`));
+    if (matchedRoot) {
+      tenantKey = cleanHost.slice(0, -(matchedRoot.length + 1));
+    } else {
+      // Custom domain support (e.g. www.drarvindmishra.in)
+      tenantKey = host;
+    }
   }
 
   if (!tenantKey || tenantKey === "www") {

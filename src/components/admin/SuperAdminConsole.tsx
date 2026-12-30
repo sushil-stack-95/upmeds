@@ -451,7 +451,7 @@ export function SuperAdminConsole({
                   <option value="STANDARD_RETAIL">Standard Retail (₹10,000 Setup + ₹1,500 Server)</option>
                   <option value="WHOLESALE_AGENCY">Wholesale Agency (₹15,000 Setup + ₹3,000 – ₹4,000 Server)</option>
                   <option value="HOSPITAL_PHARMACY">Hospital Pharmacy (₹20,000 + ₹7,000 + Backend Server)</option>
-                  <option value="DOCTOR_PORTFOLIO">Doctor Portfolio Website (₹6,000 – ₹10,000 + ₹1,500 Server)</option>
+                  <option value="DOCTOR_PORTFOLIO">Doctor Portfolio (₹1,500 – ₹2,500 + ₹1,000/yr)</option>
                 </select>
               </div>
 

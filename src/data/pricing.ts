@@ -419,11 +419,84 @@ export const optionalAddOns = [
     descHi: "सुपर एडमिन द्वारा अनुमोदित ऑनलाइन शॉप मॉड्यूल: प्रोडक्ट लिस्टिंग, कार्ट, WhatsApp ऑर्डर व फार्मेसी कस्टम पेमेंट गेटवे / UPI इंटीग्रेशन।",
   },
   {
-    titleEn: "Doctor Portfolio Website (drname.upmeds.in)",
-    titleHi: "डॉक्टर पोर्टफोलियो वेबसाइट (drname.upmeds.in)",
-    priceEn: "₹6,000 – ₹10,000 Setup + ₹1,500 1st Yr Server • ₹3,500/yr Renewal",
-    priceHi: "₹6,000 – ₹10,000 सेटअप + ₹1,500 पहला वर्ष सर्वर • ₹3,500/वर्ष रिन्यूअल",
+    titleEn: "Doctor Portfolio Website (Subdomain / Custom Domain)",
+    titleHi: "डॉक्टर पोर्टफोलियो वेबसाइट (सबडोमेन / कस्टम डोमेन)",
+    priceEn: "₹1,500 – ₹2,500 Setup + ₹1,000/yr (< ₹100/month) • Custom Domain: ₹4,000 – ₹6,000 Setup",
+    priceHi: "₹1,500 – ₹2,500 सेटअप + ₹1,000/वर्ष (₹100/माह से कम) • कस्टम डोमेन: ₹4,000 – ₹6,000 सेटअप",
     descEn: "Doctor photo, multiple degrees & certificate uploads, awards, hospital/clinic OPD timings & clinic contact, private home/mobile protection, and max 10 gallery photos.",
     descHi: "डॉक्टर फोटो, मल्टीपल डिग्री व सर्टिफिकेट अपलोड, अवार्ड्स, अस्पताल/क्लिनिक टाइमिंग व कॉन्टैक्ट, प्राइवेट नंबर सुरक्षा और अधिकतम 10 गैलरी फोटो।",
+  },
+];
+
+export interface DoctorPlanComparisonRow {
+  featureEn: string;
+  featureHi: string;
+  subdomainVal: string;
+  customDomainVal: string;
+  highlight?: boolean;
+}
+
+export const doctorSubdomainVsCustomRows: DoctorPlanComparisonRow[] = [
+  {
+    featureEn: "Website URL / Identity",
+    featureHi: "वेबसाइट URL / पहचान",
+    subdomainVal: "drname.upmeds.in (or Dedicated Portfolio Domain)",
+    customDomainVal: "www.drname.in / www.clinicname.com (Apna Domain)",
+  },
+  {
+    featureEn: "One-Time Making & Setup Charge",
+    featureHi: "वन-टाइम मेकिंग व सेटअप चार्ज",
+    subdomainVal: "₹1,500 – ₹2,500 (Early-Bird Budget Rate)",
+    customDomainVal: "₹4,000 – ₹6,000 (Domain Setup + Custom Branding)",
+  },
+  {
+    featureEn: "Annual Renewal (Hosting + SSL + Maintenance)",
+    featureHi: "वार्षिक रिन्यूअल (होस्टिंग + SSL + मेंटेनेंस)",
+    subdomainVal: "₹1,000 / year",
+    customDomainVal: "₹3,000 – ₹3,500 / year (Domain + Server + SEO)",
+    highlight: true,
+  },
+  {
+    featureEn: "Effective Monthly Cost",
+    featureHi: "महीने का औसत खर्च",
+    subdomainVal: "~₹83 / month (₹100/month se bhi kam!)",
+    customDomainVal: "~₹250 – ₹290 / month",
+    highlight: true,
+  },
+  {
+    featureEn: "Google Search Presence & Physician Schema",
+    featureHi: "Google सर्च प्रेजेंस व Physician स्कीमा",
+    subdomainVal: "Included (Auto-Sitemap + Doctor Rich Schema)",
+    customDomainVal: "Included + Dedicated Custom Domain Authority",
+  },
+  {
+    featureEn: "Degrees, Certifications & Awards Uploads",
+    featureHi: "मल्टीपल डिग्री, सर्टिफिकेट व अवार्ड अपलोड",
+    subdomainVal: "Unlimited Degrees / Certs / Awards (JPG/PDF)",
+    customDomainVal: "Unlimited Degrees / Certs / Awards (JPG/PDF)",
+  },
+  {
+    featureEn: "Hospital & Clinic OPD Timings + Clinic Phone",
+    featureHi: "अस्पताल व क्लिनिक OPD टाइमिंग + क्लिनिक नंबर",
+    subdomainVal: "Multiple Hospitals & Clinics + Google Maps",
+    customDomainVal: "Multiple Hospitals & Clinics + Google Maps",
+  },
+  {
+    featureEn: "Personal Email, Mobile & Home Address Privacy",
+    featureHi: "पर्सनल ईमेल, मोबाइल व स्थायी पता सुरक्षा",
+    subdomainVal: "100% Hidden from Public (Admin-Only Private)",
+    customDomainVal: "100% Hidden from Public (Admin-Only Private)",
+  },
+  {
+    featureEn: "Clinic & Activity Photo Gallery",
+    featureHi: "क्लिनिक व एक्टिविटी फोटो गैलरी",
+    subdomainVal: "Up to 10 Photos",
+    customDomainVal: "Up to 10 Photos",
+  },
+  {
+    featureEn: "Upgrade Path",
+    featureHi: "अपग्रेड विकल्प",
+    subdomainVal: "Anytime map to your own .in / .com Custom Domain",
+    customDomainVal: "Dedicated Brand Domain Live from Day 1",
   },
 ];

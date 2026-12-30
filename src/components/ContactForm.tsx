@@ -12,7 +12,7 @@ const businessTypeOptions: { value: BusinessTypeOption; labelEn: string; labelHi
   { value: "Standard Retail Pharmacy", labelEn: "Standard Retail Pharmacy (₹10,000 Setup + ₹1,500 Server)", labelHi: "स्टैंडर्ड रिटेल फार्मेसी (₹10,000 सेटअप + ₹1,500 सर्वर)" },
   { value: "Wholesale Agency / Distributor", labelEn: "Wholesale Agency / Distributor (₹15,000 Setup)", labelHi: "होलसेल एजेंसी / डिस्ट्रीब्यूटर (₹15,000 सेटअप)" },
   { value: "Hospital Pharmacy", labelEn: "Hospital Pharmacy (₹20,000 + ₹7,000 Setup)", labelHi: "अस्पताल फार्मेसी (₹20,000 + ₹7,000 सेटअप)" },
-  { value: "Doctor Portfolio Website", labelEn: "Doctor Portfolio Website (₹6,000 – ₹10,000 Setup)", labelHi: "डॉक्टर पोर्टफोलियो वेबसाइट (₹6,000 – ₹10,000 सेटअप)" },
+  { value: "Doctor Portfolio Website", labelEn: "Doctor Portfolio Website (₹1,500 – ₹2,500 Setup + ₹1,000/yr)", labelHi: "डॉक्टर पोर्टफोलियो वेबसाइट (₹1,500 – ₹2,500 सेटअप + ₹1,000/वर्ष)" },
 ];
 
 export function ContactForm() {
