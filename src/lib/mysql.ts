@@ -18,9 +18,15 @@ export function getMysqlPool(): Pool | null {
     return globalForMysql.__upmedsMysqlPool;
   }
 
+  const host = (process.env.MYSQL_HOST || "").trim().toLowerCase();
+  const isLoopback = host === "127.0.0.1" || host === "localhost" || host === "::1";
+  const allowPublicKeyRetrieval =
+    isLoopback || process.env.MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL === "true";
+
   const pool = process.env.MYSQL_URI
     ? mysql.createPool({
         uri: process.env.MYSQL_URI,
+        allowPublicKeyRetrieval,
         waitForConnections: true,
         connectionLimit: 10,
         queueLimit: 0,
@@ -31,6 +37,7 @@ export function getMysqlPool(): Pool | null {
         database: process.env.MYSQL_DATABASE || "upmeds_orders",
         user: process.env.MYSQL_USER,
         password: process.env.MYSQL_PASSWORD || "",
+        allowPublicKeyRetrieval,
         waitForConnections: true,
         connectionLimit: 10,
         queueLimit: 0,
