@@ -49,6 +49,8 @@ export default async function TenantAdminPage({
               : "Sign in with your Store Subdomain / Admin Email & Password."
           }
           redirectAfterLogin={basePath ? `${basePath}/admin` : "/admin"}
+          backHref={basePath || "/"}
+          backLabel={`Back to ${store.storeName}`}
         />
       </main>
     );

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, ShieldCheck, Store } from "lucide-react";
+import { ArrowLeft, Lock, ShieldCheck, Store } from "lucide-react";
 
 export function UnifiedLoginForm({
   scope = "all",
@@ -11,12 +11,16 @@ export function UnifiedLoginForm({
   title,
   subtitle,
   redirectAfterLogin,
+  backHref = "/",
+  backLabel,
 }: {
   scope?: "all" | "super_admin" | "store_admin";
   fixedSubdomain?: string;
   title?: string;
   subtitle?: string;
   redirectAfterLogin?: string;
+  backHref?: string;
+  backLabel?: string;
 }) {
   const router = useRouter();
   const [identifier, setIdentifier] = useState(fixedSubdomain || "");
@@ -61,8 +65,23 @@ export function UnifiedLoginForm({
     }
   }
 
+  const resolvedBackLabel =
+    backLabel ||
+    (scope === "store_admin" ? "Back to Storefront" : "Back to upmeds.in Home");
+
   return (
-    <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-5">
+    <div className="max-w-md mx-auto space-y-3">
+      <div>
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 bg-white border border-slate-200 hover:border-slate-300 px-3.5 py-2 rounded-xl shadow-xs transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>{resolvedBackLabel}</span>
+        </Link>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-5">
       <div className="flex items-center gap-3">
         <span className="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0">
           {scope === "super_admin" ? (
@@ -143,12 +162,28 @@ export function UnifiedLoginForm({
       </form>
 
       <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-        <Link href="/register" className="font-bold text-brand-700 hover:underline">
-          Register New Subdomain &rarr;
-        </Link>
-        <Link href="/marketing" className="font-semibold hover:text-slate-900">
-          Field Marketing App
-        </Link>
+        {scope === "store_admin" ? (
+          <a
+            href="https://upmeds.in/register"
+            className="font-bold text-brand-700 hover:underline"
+          >
+            Register New Subdomain &rarr;
+          </a>
+        ) : (
+          <Link href="/register" className="font-bold text-brand-700 hover:underline">
+            Register New Subdomain &rarr;
+          </Link>
+        )}
+        {scope === "store_admin" ? (
+          <a href="https://upmeds.in/" className="font-semibold hover:text-slate-900">
+            upmeds.in Main Portal
+          </a>
+        ) : (
+          <Link href="/marketing" className="font-semibold hover:text-slate-900">
+            Field Marketing App
+          </Link>
+        )}
+      </div>
       </div>
     </div>
   );
