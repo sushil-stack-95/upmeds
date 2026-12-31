@@ -116,6 +116,13 @@ export function TenantDoctorPortfolioView({
                 <QrCode className="w-4 h-4" />
                 <span>Clinic QR Poster</span>
               </Link>
+              <Link
+                href={linkTo("admin")}
+                className="inline-flex items-center gap-2 border border-white/25 bg-black/20 hover:bg-black/35 text-sky-100 font-bold px-4 py-3 rounded-xl text-xs sm:text-sm transition"
+              >
+                <span>Update Profile / Login</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
 

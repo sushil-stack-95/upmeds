@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   DEFAULT_ECOMMERCE_CONFIG,
+  authenticateStoreAdmin,
   getStoreBySubdomainOrDomain,
   sanitizeStoreForAdmin,
   updateStoreAdminPassword,
@@ -38,10 +39,21 @@ export async function PATCH(
 
     if (body.newAdminPassword) {
       if (!isSuper) {
-        return NextResponse.json(
-          { error: "Only Super Admin can reset store credentials directly." },
-          { status: 403 }
-        );
+        const currentPwd = String(body.currentPassword || "");
+        if (!currentPwd) {
+          return NextResponse.json(
+            { error: "Current password is required to set a new password." },
+            { status: 400 }
+          );
+        }
+        try {
+          await authenticateStoreAdmin(cleanTenant, currentPwd);
+        } catch {
+          return NextResponse.json(
+            { error: "Current password is incorrect." },
+            { status: 403 }
+          );
+        }
       }
       const pwdUpdated = await updateStoreAdminPassword(
         cleanTenant,

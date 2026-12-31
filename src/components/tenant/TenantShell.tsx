@@ -145,8 +145,10 @@ export function TenantShell({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
             >
               <Settings className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Store Admin</span>
-              <span className="sm:hidden">Admin</span>
+              <span className="hidden sm:inline">
+                {isDoctorPortfolio ? "Doctor Login / Edit" : "Store Admin"}
+              </span>
+              <span className="sm:hidden">{isDoctorPortfolio ? "Edit" : "Admin"}</span>
             </Link>
             <a
               href={waHref}

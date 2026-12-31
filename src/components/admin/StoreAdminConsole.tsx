@@ -57,9 +57,17 @@ export function StoreAdminConsole({
   const [tab, setTab] = useState<AdminTab>(
     initialStore.billing.planType === "DOCTOR_PORTFOLIO" ? "portfolio" : "theme"
   );
+  const isDoctorPlan =
+    store.billing.planType === "DOCTOR_PORTFOLIO" ||
+    store.theme.template === "doctor-portfolio";
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Self-service password change state
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [pwdBusy, setPwdBusy] = useState(false);
 
   // Theme & profile form
   const [template, setTemplate] = useState<ThemeTemplate>(store.theme.template);
@@ -129,6 +137,36 @@ export function StoreAdminConsole({
   function flash(msg: string) {
     setNotice(msg);
     setError("");
+  }
+
+  async function changeOwnPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (newPwd.length < 6) {
+      setError("New password must be at least 6 characters.");
+      return;
+    }
+    setPwdBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/tenants/${encodeURIComponent(store.subdomain)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: userRole === "SUPER_ADMIN" ? undefined : currentPwd,
+          newAdminPassword: newPwd,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not update password.");
+        return;
+      }
+      setCurrentPwd("");
+      setNewPwd("");
+      flash("Login password updated! Use your new password on your next sign-in.");
+    } finally {
+      setPwdBusy(false);
+    }
   }
 
   async function saveThemeAndProfile(e: React.FormEvent) {
@@ -421,7 +459,7 @@ export function StoreAdminConsole({
               type="button"
               onClick={async () => {
                 await fetch("/api/auth", { method: "DELETE" });
-                router.push("/login");
+                router.push(basePath ? `${basePath}/admin` : "/admin");
                 router.refresh();
               }}
               className="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl cursor-pointer"
@@ -448,14 +486,35 @@ export function StoreAdminConsole({
         {/* Admin Tabs */}
         <div className="flex flex-wrap gap-2">
           {[
-            { id: "theme" as const, label: "Theme & Profile", icon: Palette },
-            { id: "brands" as const, label: `Excel & Brands (${store.brands.length})`, icon: FileSpreadsheet },
-            { id: "arrivals" as const, label: `New Arrivals SEO (${store.newArrivals.length})`, icon: Sparkles },
-            { id: "doctors" as const, label: `Hospital Doctors (${store.doctors.length})`, icon: Stethoscope },
             {
               id: "portfolio" as const,
               label: store.doctorPortfolio?.enabled ? "Doctor Portfolio (Live)" : "Doctor Portfolio",
               icon: GraduationCap,
+              show: true,
+            },
+            {
+              id: "theme" as const,
+              label: isDoctorPlan ? "Theme & Password" : "Theme & Profile",
+              icon: Palette,
+              show: true,
+            },
+            {
+              id: "brands" as const,
+              label: `Excel & Brands (${store.brands.length})`,
+              icon: FileSpreadsheet,
+              show: !isDoctorPlan || userRole === "SUPER_ADMIN",
+            },
+            {
+              id: "arrivals" as const,
+              label: `New Arrivals SEO (${store.newArrivals.length})`,
+              icon: Sparkles,
+              show: !isDoctorPlan || userRole === "SUPER_ADMIN",
+            },
+            {
+              id: "doctors" as const,
+              label: `Hospital Doctors (${store.doctors.length})`,
+              icon: Stethoscope,
+              show: !isDoctorPlan || userRole === "SUPER_ADMIN",
             },
             {
               id: "shop" as const,
@@ -463,10 +522,23 @@ export function StoreAdminConsole({
                 ? `Online Shop (${store.ecommerce?.products?.length || 0})`
                 : "Online Shop (Locked)",
               icon: ShoppingBag,
+              show: Boolean(store.billing?.ecommerceEnabled) || !isDoctorPlan || userRole === "SUPER_ADMIN",
             },
-            { id: "inquiries" as const, label: `Inquiries (${store.inquiries.length})`, icon: Inbox },
-            { id: "payments" as const, label: `Payments History (${initialPayments.length})`, icon: IndianRupee },
-          ].map((item) => {
+            {
+              id: "inquiries" as const,
+              label: `Inquiries (${store.inquiries.length})`,
+              icon: Inbox,
+              show: true,
+            },
+            {
+              id: "payments" as const,
+              label: `Payments History (${initialPayments.length})`,
+              icon: IndianRupee,
+              show: true,
+            },
+          ]
+            .filter((item) => item.show)
+            .map((item) => {
             const Icon = item.icon;
             return (
               <button
@@ -488,6 +560,7 @@ export function StoreAdminConsole({
 
         {/* TAB 1: THEME & PROFILE */}
         {tab === "theme" && (
+          <>
           <form
             onSubmit={saveThemeAndProfile}
             className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6"
@@ -508,6 +581,7 @@ export function StoreAdminConsole({
                   <option value="retail-modern">Retail Modern</option>
                   <option value="wholesale-b2b">Wholesale B2B</option>
                   <option value="hospital-care">Hospital Care</option>
+                  <option value="doctor-portfolio">Doctor Portfolio</option>
                   <option value="doctor-portfolio">Doctor Portfolio</option>
                 </select>
               </div>
@@ -810,6 +884,65 @@ export function StoreAdminConsole({
               {busy ? "Saving..." : "Save Theme & Profile"}
             </button>
           </form>
+
+          {/* Self-Service Login Password Update */}
+          <form
+            onSubmit={changeOwnPassword}
+            className="mt-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4"
+          >
+            <div>
+              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <Lock className="w-4 h-4 text-brand-700" />
+                <span>Update Account Login Password</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {userRole === "SUPER_ADMIN"
+                  ? "Super Admin can set a new password directly for this subdomain."
+                  : "Enter your current password and choose a new password (min 6 characters)."}
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3 text-sm items-end">
+              {userRole !== "SUPER_ADMIN" && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Current Password *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={currentPwd}
+                    onChange={(e) => setCurrentPwd(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  New Password *
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPwd}
+                  onChange={(e) => setNewPwd(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <button
+                  type="submit"
+                  disabled={pwdBusy}
+                  className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow cursor-pointer disabled:opacity-60"
+                >
+                  {pwdBusy ? "Updating..." : "Update Password"}
+                </button>
+              </div>
+            </div>
+          </form>
+        </>
         )}
 
         {/* TAB 2: EXCEL UPLOAD + SINGLE CRUD */}
