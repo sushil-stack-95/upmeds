@@ -499,6 +499,20 @@ const SEED_STORES: TenantStore[] = [
       updatedAt: "2026-12-29",
       totalItems: 890,
     },
+    hospitalOps: {
+      is24x7Pharmacy: true,
+      emergencyPhone: "+91 99180 77889",
+      dutyPharmacistDesk: "24x7 IPD & Trauma Pharmacy Counter • Reg: UPPC-889120",
+      tpaPanels: [
+        "Ayushman Bharat (PM-JAY)",
+        "CGHS",
+        "ECHS",
+        "Star Health",
+        "HDFC ERGO",
+        "ICICI Lombard",
+        "New India Assurance",
+      ],
+    },
     theme: {
       template: "hospital-care",
       primaryColor: "#881337",
@@ -509,7 +523,7 @@ const SEED_STORES: TenantStore[] = [
     billing: {
       planType: "HOSPITAL_PHARMACY",
       oneTimeSetup: "₹20,000 + ₹7,000",
-      firstYearServerDomain: "Depends on backend & data",
+      firstYearServerDomain: "₹4,000 – ₹6,000 (Base Server up to 5,000 SKUs)",
       renewalAmount: "₹8,000+ / yr (Domain, Server & Service)",
       seoMaintenanceAnnual: "+₹1,000 – ₹1,500 / yr",
       seoEnabled: true,

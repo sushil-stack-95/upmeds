@@ -256,8 +256,24 @@ export interface EcommerceOrder {
   totalAmount: number;
   status: EcommerceOrderStatus;
   notes?: string;
+  prescriptionUrl?: string;
   events?: EcommerceOrderEvent[];
   createdAt: string;
+}
+
+export interface StockHistoryEntry {
+  id: string;
+  fileName: string;
+  updatedAt: string;
+  totalItems: number;
+  summaryNote?: string;
+}
+
+export interface HospitalOps {
+  is24x7Pharmacy: boolean;
+  emergencyPhone: string;
+  dutyPharmacistDesk: string;
+  tpaPanels: string[];
 }
 
 export interface StoreEcommerce {
@@ -309,6 +325,8 @@ export interface TenantStore {
     updatedAt: string;
     totalItems: number;
   };
+  stockHistory?: StockHistoryEntry[];
+  hospitalOps?: HospitalOps;
   theme: StoreTheme;
   billing: StoreBilling;
   referral?: StoreReferral;

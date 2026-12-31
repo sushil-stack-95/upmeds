@@ -145,6 +145,19 @@ export async function PATCH(
               })
           : store.gallery,
         theme: body.theme ? { ...store.theme, ...body.theme } : store.theme,
+        hospitalOps: body.hospitalOps
+          ? {
+              is24x7Pharmacy: Boolean(body.hospitalOps.is24x7Pharmacy),
+              emergencyPhone: String(body.hospitalOps.emergencyPhone || "").trim(),
+              dutyPharmacistDesk: String(body.hospitalOps.dutyPharmacistDesk || "").trim(),
+              tpaPanels: Array.isArray(body.hospitalOps.tpaPanels)
+                ? body.hospitalOps.tpaPanels
+                    .map((p: unknown) => String(p || "").trim())
+                    .filter(Boolean)
+                    .slice(0, 20)
+                : store.hospitalOps?.tpaPanels || [],
+            }
+          : store.hospitalOps,
         billing: nextBilling,
         ecommerce: nextEcom,
       };

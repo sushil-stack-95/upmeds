@@ -75,6 +75,14 @@ export default async function TenantBrandSeoPage({
     `Hi ${store.storeName}, I saw ${brand.productName} on your website. Is it currently available?`
   )}`;
 
+  const saltHead = brand.genericSalt.split(/\s+/)[0]?.toLowerCase() || "";
+  const sameSaltAlternatives = store.brands.filter((b) => {
+    if (!b.isVisiblePublic) return false;
+    if (b.medicineName.toLowerCase() === brand.productName.toLowerCase()) return false;
+    if (!saltHead) return false;
+    return b.genericSalt.toLowerCase().includes(saltHead);
+  });
+
   return (
     <main className="min-h-screen bg-slate-50 py-10 px-4">
       <script
@@ -162,6 +170,40 @@ export default async function TenantBrandSeoPage({
             </a>
           </div>
         </article>
+
+        {sameSaltAlternatives.length > 0 && (
+          <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-900">
+                Same Generic Salt Alternatives ({brand.genericSalt})
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Other brands carrying matching salt available in {store.storeName}&apos;s weekly stock.
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {sameSaltAlternatives.map((alt) => (
+                <div
+                  key={alt.id}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900">{alt.medicineName}</div>
+                    <div className="text-slate-500">
+                      {alt.manufacturer} &bull; {alt.genericSalt}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="font-extrabold text-slate-900">MRP ₹{alt.ptc}</div>
+                    <div className={alt.inStock ? "text-emerald-700 font-bold" : "text-rose-600"}>
+                      {alt.inStock ? "In Stock" : "Out of Stock"}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

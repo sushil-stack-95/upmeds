@@ -26,6 +26,7 @@ interface OrderRow extends RowDataPacket {
   total_amount: string | number;
   status: EcommerceOrderStatus;
   notes: string;
+  prescription_url?: string;
   created_at: string;
 }
 
@@ -146,6 +147,7 @@ export async function listOrdersBySubdomain(subdomain: string): Promise<Ecommerc
       totalAmount: Number(o.total_amount),
       status: o.status,
       notes: o.notes,
+      prescriptionUrl: o.prescription_url || "",
       events: eventsByOrder.get(o.id) || [],
       createdAt: o.created_at,
     }));
@@ -170,6 +172,7 @@ export async function createOrderAtomic(input: {
   deliveryFee: number;
   totalAmount: number;
   notes?: string;
+  prescriptionUrl?: string;
 }): Promise<EcommerceOrder> {
   const cleanSub = input.subdomain.trim().toLowerCase();
   const id = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -202,6 +205,7 @@ export async function createOrderAtomic(input: {
     totalAmount: input.totalAmount,
     status: "NEW",
     notes: input.notes || "",
+    prescriptionUrl: input.prescriptionUrl || "",
     events: [
       {
         id: 1,
@@ -221,8 +225,8 @@ export async function createOrderAtomic(input: {
         `INSERT INTO ecommerce_orders (
           id, order_number, store_id, subdomain, customer_name, customer_phone,
           delivery_address, fulfillment_type, payment_method, payment_ref,
-          subtotal, delivery_fee, total_amount, status, notes, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          subtotal, delivery_fee, total_amount, status, notes, prescription_url, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           order.id,
           order.orderNumber,
@@ -239,6 +243,7 @@ export async function createOrderAtomic(input: {
           order.totalAmount,
           order.status,
           order.notes || "",
+          order.prescriptionUrl || "",
           nowIso,
           nowIso,
         ]

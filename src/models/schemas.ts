@@ -95,6 +95,21 @@ const StoreSchema = new Schema(
       updatedAt: String,
       totalItems: Number,
     },
+    stockHistory: [
+      {
+        id: String,
+        fileName: String,
+        updatedAt: String,
+        totalItems: Number,
+        summaryNote: String,
+      },
+    ],
+    hospitalOps: {
+      is24x7Pharmacy: { type: Boolean, default: true },
+      emergencyPhone: { type: String, default: "" },
+      dutyPharmacistDesk: { type: String, default: "" },
+      tpaPanels: [String],
+    },
     theme: {
       template: String,
       primaryColor: String,
@@ -178,6 +193,7 @@ const StoreSchema = new Schema(
           totalAmount: { type: Number, required: true },
           status: { type: String, default: "NEW" },
           notes: { type: String, default: "" },
+          prescriptionUrl: { type: String, default: "" },
           createdAt: { type: String, required: true },
         },
       ],

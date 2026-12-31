@@ -74,6 +74,10 @@ export async function POST(
     const deliveryAddress = String(body.deliveryAddress || "").trim();
     const paymentMethod = String(body.paymentMethod || "WHATSAPP") as EcommercePaymentMethod;
     const notes = String(body.notes || "").trim();
+    const rawRxUrl = String(body.prescriptionUrl || "").trim();
+    const prescriptionUrl = rawRxUrl.startsWith(`/api/media/${store.subdomain.toLowerCase()}/`)
+      ? rawRxUrl
+      : "";
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
     if (customerName.length < 2) {
@@ -172,7 +176,12 @@ export async function POST(
       deliveryFee,
       totalAmount,
       notes,
+      prescriptionUrl,
     });
+
+    const hostOrigin = store.customDomain
+      ? `https://${store.customDomain}`
+      : `https://${store.subdomain}.upmeds.in`;
 
     const itemLines = orderItems
       .map((i) => `- ${i.name} (${i.packSize}) x ${i.qty} = ₹${i.lineTotal}`)
@@ -189,6 +198,7 @@ export async function POST(
       `Subtotal: ₹${subtotal}`,
       `Delivery Fee: ₹${deliveryFee}`,
       `*Total Payable: ₹${totalAmount}*`,
+      prescriptionUrl ? `Prescription: ${hostOrigin}${prescriptionUrl}` : "",
       notes ? `Notes: ${notes}` : "",
     ]
       .filter(Boolean)

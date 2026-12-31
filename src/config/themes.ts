@@ -47,7 +47,7 @@ export const PLAN_DEFAULTS: Record<
     label: "Hospital Pharmacy",
     template: "hospital-care",
     oneTimeSetup: "₹20,000 + ₹7,000",
-    firstYearServerDomain: "Depends on backend & data",
+    firstYearServerDomain: "₹4,000 – ₹6,000 (Base Server up to 5,000 SKUs)",
     renewalAmount: "₹8,000+ / yr (Domain, Server & Service)",
     seoMaintenanceAnnual: "+₹1,000 – ₹1,500 / yr",
     primaryColor: "#881337",

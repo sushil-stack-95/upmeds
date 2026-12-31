@@ -70,11 +70,21 @@ export async function ensureOrderTables(): Promise<Pool | null> {
           total_amount DECIMAL(10,2) NOT NULL,
           status VARCHAR(32) NOT NULL DEFAULT 'NEW',
           notes TEXT NOT NULL,
+          prescription_url VARCHAR(500) NOT NULL DEFAULT '',
           created_at VARCHAR(40) NOT NULL,
           updated_at VARCHAR(40) NOT NULL,
           INDEX idx_orders_subdomain_created (subdomain, created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
       `);
+
+      const [rxCols] = await pool.query<mysql.RowDataPacket[]>(
+        `SHOW COLUMNS FROM ecommerce_orders LIKE 'prescription_url'`
+      );
+      if (rxCols.length === 0) {
+        await pool.query(
+          `ALTER TABLE ecommerce_orders ADD COLUMN prescription_url VARCHAR(500) NOT NULL DEFAULT '' AFTER notes`
+        );
+      }
 
       await pool.query(`
         CREATE TABLE IF NOT EXISTS ecommerce_order_items (

@@ -657,6 +657,16 @@ export function StoreEcommerceAdminTab({
                       {ord.notes && (
                         <div className="text-[11px] text-amber-800 mt-0.5">Note: {ord.notes}</div>
                       )}
+                      {ord.prescriptionUrl && (
+                        <a
+                          href={ord.prescriptionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-full hover:underline"
+                        >
+                          View Prescription (Rx)
+                        </a>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-slate-700 space-y-0.5">
                       {ord.items.map((it) => (

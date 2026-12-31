@@ -73,6 +73,14 @@ export async function POST(
         store.brands.forEach((b) => map.set(b.medicineName.toLowerCase(), b));
         imported.forEach((b) => map.set(b.medicineName.toLowerCase(), b));
         const merged = Array.from(map.values());
+        const prevHistory = Array.isArray(store.stockHistory) ? store.stockHistory : [];
+        const nextEntry = {
+          id: `stk_${Date.now()}`,
+          fileName: file.name,
+          updatedAt: today,
+          totalItems: merged.length,
+          summaryNote: `${imported.length} rows synced via Excel/CSV`,
+        };
         return {
           ...store,
           brands: merged,
@@ -81,6 +89,7 @@ export async function POST(
             updatedAt: today,
             totalItems: merged.length,
           },
+          stockHistory: [nextEntry, ...prevHistory].slice(0, 16),
         };
       });
 

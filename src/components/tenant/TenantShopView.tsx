@@ -53,6 +53,9 @@ export function TenantShopView({
   const [fulfillmentType, setFulfillmentType] = useState<"DELIVERY" | "PICKUP">("DELIVERY");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const [prescriptionUrl, setPrescriptionUrl] = useState("");
+  const [prescriptionName, setPrescriptionName] = useState("");
+  const [uploadingRx, setUploadingRx] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<EcommercePaymentMethod>(() => {
     if (paymentConfig?.allowWhatsappOrder) return "WHATSAPP";
     if (paymentConfig?.allowCustomGateway) return "CUSTOM_GATEWAY";
@@ -130,6 +133,7 @@ export function TenantShopView({
   }, [products, cart]);
 
   const totalItems = cartLines.reduce((acc, item) => acc + item.qty, 0);
+  const hasRxItems = cartLines.some((item) => Boolean(item.product.rxRequired));
   const subtotal = Math.round(cartLines.reduce((acc, item) => acc + item.lineTotal, 0) * 100) / 100;
   const freeThreshold = Number(paymentConfig?.freeDeliveryAbove || 0);
   const feeBase = Number(paymentConfig?.deliveryFee || 0);
@@ -146,6 +150,32 @@ export function TenantShopView({
   }
 
   const shopHref = basePath ? `${basePath}/shop` : "/shop";
+
+  async function handlePrescriptionPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingRx(true);
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(
+        `/api/tenants/${encodeURIComponent(store.subdomain)}/prescription-upload`,
+        { method: "POST", body: fd }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not upload prescription.");
+        return;
+      }
+      setPrescriptionUrl(data.url || "");
+      setPrescriptionName(file.name);
+    } catch {
+      setError("Failed to upload prescription file.");
+    } finally {
+      setUploadingRx(false);
+    }
+  }
 
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -166,6 +196,7 @@ export function TenantShopView({
           deliveryAddress: fulfillmentType === "PICKUP" ? "Counter Pickup" : deliveryAddress,
           paymentMethod,
           notes,
+          prescriptionUrl,
           items: cartLines.map((c) => ({ productId: c.product.id, qty: c.qty })),
         }),
       });
@@ -181,6 +212,8 @@ export function TenantShopView({
         paymentRedirectUrl: data.paymentRedirectUrl || "",
       });
       setCart({});
+      setPrescriptionUrl("");
+      setPrescriptionName("");
       try {
         window.sessionStorage.removeItem(storageKey);
       } catch {
@@ -633,6 +666,56 @@ export function TenantShopView({
                   className="w-full px-3 py-2 rounded-xl border border-slate-300"
                 />
               )}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-800">
+                    Prescription Photo / PDF {hasRxItems ? "(Recommended for Rx)" : "(Optional)"}
+                  </span>
+                  {prescriptionUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrescriptionUrl("");
+                        setPrescriptionName("");
+                      }}
+                      className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                {hasRxItems && !prescriptionUrl && (
+                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                    Cart includes Rx medicines. Upload your doctor&apos;s prescription photo for pharmacist verification.
+                  </p>
+                )}
+                {prescriptionUrl ? (
+                  <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2 text-[11px] text-emerald-900">
+                    <span className="font-semibold truncate">
+                      Attached: {prescriptionName || "Prescription file"}
+                    </span>
+                    <a
+                      href={prescriptionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold underline shrink-0"
+                    >
+                      Preview
+                    </a>
+                  </div>
+                ) : (
+                  <label className="block w-full text-center px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+                    {uploadingRx ? "Uploading Prescription..." : "Upload Prescription (JPG, PNG, PDF)"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
+                      onChange={handlePrescriptionPick}
+                      disabled={uploadingRx}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
               <input
                 type="text"
                 value={notes}

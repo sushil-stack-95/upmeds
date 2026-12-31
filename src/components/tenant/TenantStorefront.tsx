@@ -52,6 +52,26 @@ export function TenantStorefront({
   const previewArrivals = store.newArrivals.slice(0, 3);
   const previewDoctors = store.doctors.slice(0, 3);
   const previewGallery = store.gallery.slice(0, 2);
+  const hospitalOps = isHospital
+    ? {
+        is24x7Pharmacy: store.hospitalOps?.is24x7Pharmacy ?? true,
+        emergencyPhone: store.hospitalOps?.emergencyPhone || store.contactPhone,
+        dutyPharmacistDesk:
+          store.hospitalOps?.dutyPharmacistDesk ||
+          `24x7 IPD & Emergency Counter • Reg: ${store.pharmacist.regNo}`,
+        tpaPanels:
+          store.hospitalOps?.tpaPanels && store.hospitalOps.tpaPanels.length > 0
+            ? store.hospitalOps.tpaPanels
+            : [
+                "Ayushman Bharat (PM-JAY)",
+                "CGHS",
+                "ECHS",
+                "Star Health",
+                "HDFC ERGO",
+                "ICICI Lombard",
+              ],
+      }
+    : null;
 
   return (
     <TenantShell store={store} basePath={basePath} activePage="home">
@@ -196,11 +216,53 @@ export function TenantStorefront({
                 <ArrowRight className="w-3 h-3" />
               </span>
             </Link>
+
+            {isHospital && hospitalOps && (
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div className="font-extrabold text-rose-900">
+                    {hospitalOps.is24x7Pharmacy
+                      ? "24×7 IPD & Emergency Pharmacy Open"
+                      : "Hospital OPD/IPD Dispensing Desk"}
+                  </div>
+                  <div className="text-[11px] text-rose-800">{hospitalOps.dutyPharmacistDesk}</div>
+                </div>
+                <a
+                  href={`tel:${hospitalOps.emergencyPhone.replace(/[^\d+]/g, "")}`}
+                  className="font-extrabold text-[11px] bg-rose-700 hover:bg-rose-800 text-white px-3 py-1.5 rounded-lg"
+                >
+                  Emergency: {hospitalOps.emergencyPhone}
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+        {/* Hospital Cashless & TPA Empanelment Panels */}
+        {isHospital && hospitalOps && hospitalOps.tpaPanels.length > 0 && (
+          <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-rose-800">
+                Cashless Insurance, Govt Panels &amp; Empanelments
+              </div>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Approved IPD / OPD TPA panels &amp; emergency desk support available at {store.storeName}.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {hospitalOps.tpaPanels.map((panel) => (
+                <span
+                  key={panel}
+                  className="text-xs font-bold bg-slate-50 text-slate-800 border border-slate-200 px-3 py-1.5 rounded-full"
+                >
+                  {panel}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
         {/* New Brand Arrivals Preview + View More */}
         {previewArrivals.length > 0 && (
           <section className="space-y-4">

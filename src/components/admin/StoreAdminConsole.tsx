@@ -73,6 +73,27 @@ export function StoreAdminConsole({
   const [pharmacistRegNo, setPharmacistRegNo] = useState(store.pharmacist.regNo);
   const [address, setAddress] = useState(store.location.address);
   const [galleryItems, setGalleryItems] = useState(store.gallery || []);
+  const [is24x7Pharmacy, setIs24x7Pharmacy] = useState(
+    store.hospitalOps?.is24x7Pharmacy ?? true
+  );
+  const [emergencyPhone, setEmergencyPhone] = useState(
+    store.hospitalOps?.emergencyPhone || store.contactPhone
+  );
+  const [dutyPharmacistDesk, setDutyPharmacistDesk] = useState(
+    store.hospitalOps?.dutyPharmacistDesk ||
+      `24x7 IPD & Emergency Counter • Reg: ${store.pharmacist.regNo}`
+  );
+  const [tpaPanelsText, setTpaPanelsText] = useState(
+    (
+      store.hospitalOps?.tpaPanels || [
+        "Ayushman Bharat (PM-JAY)",
+        "CGHS",
+        "ECHS",
+        "Star Health",
+        "HDFC ERGO",
+      ]
+    ).join(", ")
+  );
   const [galTitle, setGalTitle] = useState("");
   const [galCaption, setGalCaption] = useState("");
   const [galImageUrl, setGalImageUrl] = useState(GALLERY_PRESET_IMAGES[0].url);
@@ -125,6 +146,18 @@ export function StoreAdminConsole({
           location: { ...store.location, address },
           gallery: galleryItems,
           theme: { template, primaryColor, accentColor, surfaceMode, tagline },
+          hospitalOps:
+            template === "hospital-care"
+              ? {
+                  is24x7Pharmacy,
+                  emergencyPhone,
+                  dutyPharmacistDesk,
+                  tpaPanels: tpaPanelsText
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                }
+              : store.hospitalOps,
         }),
       });
       const data = await res.json();
@@ -176,6 +209,34 @@ export function StoreAdminConsole({
     const a = document.createElement("a");
     a.href = url;
     a.download = `${store.subdomain}-sample-stock.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadCurrentStockCsv() {
+    const rows = [
+      "Brand Name,Medicine Name,Generic Salt,Manufacturer,Category,PTR,PTC,InStock,UpdatedAt",
+      ...store.brands.map((b) =>
+        [
+          b.brandName,
+          b.medicineName,
+          b.genericSalt,
+          b.manufacturer,
+          b.category,
+          b.ptr.toFixed(2),
+          b.ptc.toFixed(2),
+          String(b.inStock),
+          b.updatedAt,
+        ]
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(",")
+      ),
+    ].join("\n");
+    const blob = new Blob([rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${store.subdomain}-stock-backup-${store.latestStock.updatedAt || "latest"}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -577,6 +638,64 @@ export function StoreAdminConsole({
               </div>
             </div>
 
+            {template === "hospital-care" && (
+              <div className="border-t border-slate-100 pt-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    Hospital 24&times;7 Emergency &amp; Cashless TPA Panels
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Displayed prominently on Hospital Pharmacy storefronts for OPD/IPD attendants.
+                  </p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                  <label className="flex items-center gap-2 text-xs font-bold text-slate-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={is24x7Pharmacy}
+                      onChange={(e) => setIs24x7Pharmacy(e.target.checked)}
+                      className="accent-rose-700"
+                    />
+                    <span>Show &ldquo;24&times;7 IPD &amp; Emergency Pharmacy Open&rdquo; Badge</span>
+                  </label>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Emergency / Trauma Pharmacy Phone
+                    </label>
+                    <input
+                      type="text"
+                      value={emergencyPhone}
+                      onChange={(e) => setEmergencyPhone(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Duty Pharmacist / Shift Note
+                    </label>
+                    <input
+                      type="text"
+                      value={dutyPharmacistDesk}
+                      onChange={(e) => setDutyPharmacistDesk(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Cashless TPA / Govt Panels (comma separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={tpaPanelsText}
+                      onChange={(e) => setTpaPanelsText(e.target.value)}
+                      placeholder="Ayushman Bharat (PM-JAY), CGHS, Star Health"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="border-t border-slate-100 pt-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -714,6 +833,14 @@ export function StoreAdminConsole({
                   <Download className="w-4 h-4" />
                   <span>Download Sample CSV</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={downloadCurrentStockCsv}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3.5 py-2.5 rounded-xl cursor-pointer"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Export Live Stock CSV</span>
+                </button>
                 <label className="inline-flex items-center gap-1.5 text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white px-4 py-2.5 rounded-xl cursor-pointer">
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>Upload Excel / CSV</span>
@@ -830,6 +957,67 @@ export function StoreAdminConsole({
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            {/* 3-Month Weekly Stock & FSDA Inspection Archive Log */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    3-Month Weekly Stock Inspection Archive
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Dated history of bulk stock syncs &amp; snapshots for UP FSDA Drug Inspector verification.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={downloadCurrentStockCsv}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Backup Snapshot</span>
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                    <tr>
+                      <th className="px-4 py-2.5">Sync Date</th>
+                      <th className="px-4 py-2.5">Uploaded File</th>
+                      <th className="px-4 py-2.5">Total Active SKUs</th>
+                      <th className="px-4 py-2.5">Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(store.stockHistory && store.stockHistory.length > 0
+                      ? store.stockHistory
+                      : [
+                          {
+                            id: "latest",
+                            fileName: store.latestStock.fileName,
+                            updatedAt: store.latestStock.updatedAt,
+                            totalItems: store.latestStock.totalItems || store.brands.length,
+                            summaryNote: "Current active weekly stock snapshot",
+                          },
+                        ]
+                    ).map((entry) => (
+                      <tr key={entry.id}>
+                        <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
+                          {entry.updatedAt}
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-700">{entry.fileName}</td>
+                        <td className="px-4 py-2.5 font-bold text-emerald-700">
+                          {entry.totalItems} SKUs
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-500">
+                          {entry.summaryNote || "Weekly Excel/CSV sync"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
@@ -1166,6 +1354,67 @@ export function StoreAdminConsole({
                   )}
                 </tbody>
               </table>
+            </div>
+
+            {/* 3-Month Weekly Stock & FSDA Inspection Archive Log */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    3-Month Weekly Stock Inspection Archive
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Dated history of bulk stock syncs &amp; snapshots for UP FSDA Drug Inspector verification.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={downloadCurrentStockCsv}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Backup Snapshot</span>
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                    <tr>
+                      <th className="px-4 py-2.5">Sync Date</th>
+                      <th className="px-4 py-2.5">Uploaded File</th>
+                      <th className="px-4 py-2.5">Total Active SKUs</th>
+                      <th className="px-4 py-2.5">Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(store.stockHistory && store.stockHistory.length > 0
+                      ? store.stockHistory
+                      : [
+                          {
+                            id: "latest",
+                            fileName: store.latestStock.fileName,
+                            updatedAt: store.latestStock.updatedAt,
+                            totalItems: store.latestStock.totalItems || store.brands.length,
+                            summaryNote: "Current active weekly stock snapshot",
+                          },
+                        ]
+                    ).map((entry) => (
+                      <tr key={entry.id}>
+                        <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
+                          {entry.updatedAt}
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-700">{entry.fileName}</td>
+                        <td className="px-4 py-2.5 font-bold text-emerald-700">
+                          {entry.totalItems} SKUs
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-500">
+                          {entry.summaryNote || "Weekly Excel/CSV sync"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}

@@ -64,6 +64,9 @@ export function TenantStockView({
           <p className="text-xs text-slate-500 mt-0.5">
             Last Updated: {store.latestStock.updatedAt} &bull; Showing {visibleRows.length} of{" "}
             {filteredBrands.length} items
+            {isWholesale
+              ? " • Search any salt to compare PTR / MRP across brands & schemes"
+              : " • Search generic salt to compare available alternatives"}
           </p>
         </div>
 

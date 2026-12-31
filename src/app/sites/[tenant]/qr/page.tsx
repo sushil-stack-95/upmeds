@@ -31,6 +31,9 @@ export default async function TenantQrPage({
     },
   });
 
+  const isHospital =
+    store.theme.template === "hospital-care" || store.billing.planType === "HOSPITAL_PHARMACY";
+
   return (
     <QrPosterView
       storeName={store.storeName}
@@ -42,6 +45,7 @@ export default async function TenantQrPage({
       primaryColor={store.theme.primaryColor}
       qrSvg={qrSvg}
       backHref={basePath || "/"}
+      isHospital={isHospital}
     />
   );
 }
